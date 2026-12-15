@@ -24,7 +24,18 @@ Changes are delivered as follows:
 
 The person applying the change extracts the zip at the repository root, then runs the `rm` commands.
 
+## Commands
+
+- `npm ci`: install dependencies.
+- `npm test`: run the test suite (Node's built-in test runner, tests in `test/`).
+- `npm run stills`: render design still frames into `out/stills/` (needs Chromium from Playwright; set `CHROMIUM_PATH` to use another browser binary).
+
 ## Project layout
 
 - `assets/gitgud.mp3`: the song.
-- `.github/workflows/generate-video.yml`: GitHub Action that generates the karaoke video (takes no parameters).
+- `data/lyrics.json`: line timings, copied from the gitgud.fr karaoke page.
+- `data/delivery.json`: per-section/line/word vocal delivery (normal, snappy, vibrato, whisper, yell). Placeholder values for now, to be replaced by audio analysis.
+- `src/`: pure, tested modules. `lyrics` (tokens + timing), `delivery` (word animation styles), `background` (color cycle of the website), `poop` (emoji rain), `frame` (state of the video at time t), `scene-html` (frame to HTML), `stills` (which moments to showcase).
+- `scripts/render-stills.mjs`: renders the stills with Playwright.
+- `.github/workflows/generate-still-frames.yml`: manual action producing the `still-frames` artifact.
+- `.github/workflows/generate-video.yml`: manual action that will generate the video (not implemented yet, fails on purpose).
