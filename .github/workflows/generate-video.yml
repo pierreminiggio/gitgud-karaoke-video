@@ -6,14 +6,34 @@ on:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check song is present
-        run: test -f assets/gitgud.mp3
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Install Chromium, ffmpeg and fonts
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg fonts-noto-color-emoji
 
       - name: Generate karaoke video
-        run: |
-          echo "::error::Karaoke video generation is not implemented yet."
-          exit 1
+        run: npm run video
+
+      - name: Upload karaoke video
+        uses: actions/upload-artifact@v4
+        with:
+          name: karaoke-video
+          path: out/video/gitgud-karaoke.mp4
+          if-no-files-found: error

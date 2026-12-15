@@ -6,7 +6,8 @@
   "description": "Generates a karaoke music video for the Git Gud song",
   "scripts": {
     "test": "node --test",
-    "stills": "node scripts/render-stills.mjs"
+    "stills": "node scripts/render-stills.mjs",
+    "video": "node scripts/render-video.mjs"
   },
   "engines": {
     "node": ">=22"

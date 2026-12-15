@@ -28,6 +28,7 @@ The person applying the change extracts the zip at the repository root, then run
 
 - `npm ci`: install dependencies.
 - `npm test`: run the test suite (Node's built-in test runner, tests in `test/`).
+- `npm run video`: render the full karaoke video into `out/video/gitgud-karaoke.mp4` (needs Chromium from Playwright, `ffmpeg` and `ffprobe`). Env vars: `FPS` (default 30), `WORKERS` (parallel pages, default 4), `RENDER_SECONDS` (only render the first N seconds, for smoke tests).
 - `npm run stills`: render design still frames into `out/stills/` (needs Chromium from Playwright; set `CHROMIUM_PATH` to use another browser binary).
 
 ## Project layout
@@ -35,7 +36,8 @@ The person applying the change extracts the zip at the repository root, then run
 - `assets/gitgud.mp3`: the song.
 - `data/lyrics.json`: line timings, copied from the gitgud.fr karaoke page.
 - `data/delivery.json`: per-section/line/word vocal delivery (normal, snappy, vibrato, whisper, yell). Placeholder values for now, to be replaced by audio analysis.
-- `src/`: pure, tested modules. `lyrics` (tokens + timing), `delivery` (word animation styles), `background` (color cycle of the website), `poop` (emoji rain), `frame` (state of the video at time t), `scene-html` (frame to HTML), `stills` (which moments to showcase).
+- `src/`: pure, tested modules. `lyrics` (tokens + timing), `delivery` (word animation styles), `background` (color cycle of the website), `poop` (emoji rain), `frame` (state of the video at time t), `scene-html` (frame to HTML), `stills` (which moments to showcase), `video-plan` (frame plan, work splitting, ffmpeg arguments).
 - `scripts/render-stills.mjs`: renders the stills with Playwright.
+- `scripts/render-video.mjs`: renders every frame with Playwright (parallel workers), then encodes them with the song into an mp4 using ffmpeg. The video length is the mp3 duration.
 - `.github/workflows/generate-still-frames.yml`: manual action producing the `still-frames` artifact.
-- `.github/workflows/generate-video.yml`: manual action that will generate the video (not implemented yet, fails on purpose).
+- `.github/workflows/generate-video.yml`: manual action (no parameters) that generates the video and uploads it as the `karaoke-video` artifact.
