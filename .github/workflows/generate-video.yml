@@ -1,0 +1,19 @@
+name: Generate karaoke video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check song is present
+        run: test -f assets/gitgud.mp3
+
+      - name: Generate karaoke video
+        run: |
+          echo "::error::Karaoke video generation is not implemented yet."
+          exit 1
