@@ -16,9 +16,18 @@ test('active line follows the lyrics timing', () => {
   assert.equal(computeFrame(song, 138.0).line.text, 'Tu pues le caca')
 })
 
-test('words are ghosts until sung', () => {
+test('words are outlines (ghost) until sung, fill while being sung, then stay filled', () => {
   const frame = computeFrame(song, 138.0)
-  assert.deepEqual(frame.line.tokens.map((t) => t.state), ['sung', 'sung', 'ghost', 'ghost'])
+  assert.deepEqual(frame.line.tokens.map((t) => t.state), ['sung', 'singing', 'ghost', 'ghost'])
+})
+
+test('fill progresses from 0 to 1 over the duration of the word', () => {
+  const token = song.lines[22].tokens[1]
+  const fillAt = (age) => computeFrame(song, token.onset + age).line.tokens[1].fill
+  assert.equal(fillAt(0), 0)
+  assert.ok(Math.abs(fillAt(token.duration / 2) - 0.5) < 1e-9)
+  assert.equal(fillAt(token.duration + 0.1), 1)
+  assert.equal(computeFrame(song, token.onset - 0.1).line.tokens[1].fill, 0)
 })
 
 test('frame exposes section, previous and next lines', () => {

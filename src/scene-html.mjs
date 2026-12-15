@@ -13,13 +13,16 @@ function tokenHtml(token) {
     `font-weight:${token.weight}`,
     `letter-spacing:${token.letterSpacing}em`,
   ]
-  if (token.state === 'sung') {
+  if (token.state !== 'ghost') {
     css.push(
       `opacity:${style.opacity.toFixed(3)}`,
       `transform:translate(${style.tx.toFixed(1)}px,${style.ty.toFixed(1)}px) rotate(${style.rot.toFixed(2)}deg) scale(${style.pop.toFixed(3)})`,
     )
   }
-  return `<span class="tok ${token.state} ${token.delivery}" style="${css.join(';')}">${escapeHtml(token.text)}</span>`
+  if (token.state === 'singing') css.push(`--fill:${token.fill.toFixed(3)}`)
+  const text = escapeHtml(token.text)
+  const overlay = token.state === 'singing' ? `<span class="over" aria-hidden="true">${text}</span>` : ''
+  return `<span class="tok ${token.state} ${token.delivery}" style="${css.join(';')}"><span class="base">${text}</span>${overlay}</span>`
 }
 
 function lineHtml(tokens) {
@@ -74,8 +77,10 @@ html,body{margin:0;background:#000}
 .stage{position:absolute;left:100px;right:100px;top:210px;bottom:240px;display:flex;align-items:center;justify-content:center;text-align:center}
 .line{line-height:1.12}
 .group{display:inline-block;white-space:nowrap;margin:0 .14em}
-.tok{display:inline-block;margin:0 .035em;transform-origin:50% 75%;-webkit-text-stroke:.1em var(--outline);paint-order:stroke fill}
-.tok.ghost{color:transparent;-webkit-text-stroke:.03em var(--fg);opacity:.55}
+.tok{position:relative;display:inline-block;margin:0 .06em;transform-origin:50% 75%}
+.tok .base,.tok .over{-webkit-text-stroke:.1em var(--outline);paint-order:stroke fill}
+.tok.ghost .base,.tok.singing .base{color:transparent;-webkit-text-stroke:.03em var(--fg);opacity:.55}
+.tok .over{position:absolute;left:0;top:0;clip-path:inset(-.2em calc((1 - var(--fill)) * 100%) -.2em -.2em)}
 .side{position:absolute;left:100px;right:100px;text-align:center;font-weight:700;font-size:44px;opacity:.6;-webkit-text-stroke:.16em var(--outline);paint-order:stroke fill}
 .prev{top:140px}
 .next{bottom:140px}

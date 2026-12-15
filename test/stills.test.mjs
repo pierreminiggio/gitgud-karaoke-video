@@ -20,7 +20,7 @@ test('stills have unique kebab-case names and times inside the song', () => {
 test('stills showcase every delivery style', () => {
   const seen = new Set()
   for (const s of plan.stills) {
-    for (const t of computeFrame(song, s.time).line.tokens) if (t.state === 'sung') seen.add(t.delivery)
+    for (const t of computeFrame(song, s.time).line.tokens) if (t.state !== 'ghost') seen.add(t.delivery)
   }
   for (const d of DELIVERIES) assert.ok(seen.has(d), `no still shows "${d}"`)
 })
@@ -36,4 +36,14 @@ test('motion sheets have 4 ascending frames', () => {
     assert.equal(sheet.frames.length, 4)
     for (let i = 1; i < 4; i++) assert.ok(sheet.frames[i].time > sheet.frames[i - 1].time)
   }
+})
+
+test('a still shows outline, half-filled and filled words side by side', () => {
+  const wipe = plan.stills.find((s) => s.name.includes('fill'))
+  assert.ok(wipe, 'no fill still')
+  const tokens = computeFrame(song, wipe.time).line.tokens
+  const states = new Set(tokens.map((t) => t.state))
+  for (const state of ['ghost', 'singing', 'sung']) assert.ok(states.has(state), `missing ${state}`)
+  const singing = tokens.find((t) => t.state === 'singing')
+  assert.ok(singing.fill > 0.3 && singing.fill < 0.7)
 })

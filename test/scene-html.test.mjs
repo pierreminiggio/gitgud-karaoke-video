@@ -20,10 +20,18 @@ test('scene renders one poop emoji per poop', () => {
   assert.equal(sceneHtml(computeFrame(song, 50)).includes('💩'), false)
 })
 
-test('ghost and sung words get different classes', () => {
+test('ghost, singing and sung words get different classes', () => {
   const html = sceneHtml(computeFrame(song, 138.0))
   assert.ok(html.includes('tok sung'))
+  assert.ok(html.includes('tok singing'))
   assert.ok(html.includes('tok ghost'))
+})
+
+test('a singing word carries its fill progress and a filled overlay', () => {
+  const token = song.lines[22].tokens[1]
+  const html = sceneHtml(computeFrame(song, token.onset + token.duration / 2))
+  assert.ok(html.includes('--fill:0.500'))
+  assert.ok(html.includes('class="over"'))
 })
 
 test('lyrics text is HTML-escaped', () => {
