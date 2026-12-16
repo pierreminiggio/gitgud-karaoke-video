@@ -25,6 +25,15 @@ test('stills showcase every delivery style', () => {
   for (const d of DELIVERIES) assert.ok(seen.has(d), `no still shows "${d}"`)
 })
 
+test('delivery stills really show the delivery they are named after', () => {
+  for (const name of ['vibrato', 'snappy', 'whisper', 'yell']) {
+    const still = plan.stills.find((s) => s.name.includes(`-${name}`))
+    assert.ok(still, `no ${name} still`)
+    const deliveries = computeFrame(song, still.time).line.tokens.filter((t) => t.state === 'singing').map((t) => t.delivery)
+    assert.ok(deliveries.includes(name), `${still.name} does not show a ${name} word being sung`)
+  }
+})
+
 test('at least two stills show poops', () => {
   const withPoops = plan.stills.filter((s) => computeFrame(song, s.time).poops.length > 0)
   assert.ok(withPoops.length >= 2)

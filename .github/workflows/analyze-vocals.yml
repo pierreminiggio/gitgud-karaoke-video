@@ -1,0 +1,36 @@
+name: Analyze vocals
+
+on:
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: analysis/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r analysis/requirements.txt
+
+      - name: Run analysis tests
+        run: python -m pytest analysis
+
+      - name: Analyze the vocals
+        run: python analysis/analyze.py
+
+      - name: Upload timing and diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: vocal-analysis
+          path: |
+            data/timing.json
+            out/analysis/*.png
+          if-no-files-found: error

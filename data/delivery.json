@@ -1,33 +1,5 @@
 {
-  "_comment": "Placeholder vocal delivery annotations used to design the look of the video. Later, these will be replaced by real analysis of the audio (onsets, loudness, vibrato). Precedence: tokens > words > line.all > section > normal. Deliveries: normal, snappy, vibrato, whisper, yell.",
-  "sections": {
-    "Intro": "vibrato",
-    "Verse 1": "snappy",
-    "Chorus": "normal",
-    "Verse 2": "whisper",
-    "Bridge": "snappy",
-    "Outro": "vibrato"
-  },
-  "lines": {
-    "1": { "all": "snappy" },
-    "5": { "words": { "good": "yell" } },
-    "6": { "all": "whisper" },
-    "7": { "all": "normal" },
-    "8": { "words": { "good": "yell" } },
-    "9": { "words": { "good": "yell", "a": "snappy" } },
-    "10": { "words": { "good": "yell", "a": "snappy" } },
-    "13": { "all": "snappy", "words": { "oops": "whisper" } },
-    "14": { "words": { "good": "yell", "a": "snappy" } },
-    "15": { "words": { "good": "yell", "a": "snappy" } },
-    "16": { "words": { "good": "yell", "a": "snappy" } },
-    "17": { "words": { "good": "yell", "a": "snappy" } },
-    "21": { "words": { "pue": "yell", "la": "yell", "merde": "yell" } },
-    "22": { "all": "vibrato" },
-    "24": { "all": "yell" },
-    "28": { "words": { "good": "yell", "a": "snappy" } },
-    "29": { "words": { "good": "yell", "a": "snappy" } },
-    "30": { "words": { "good": "yell", "a": "snappy" } },
-    "31": { "words": { "good": "yell", "a": "snappy" } },
-    "34": { "all": "whisper" }
-  }
+  "_comment": "Manual overrides of the vocal delivery detected from the audio (data/timing.json). Precedence: tokens > words > line.all. Deliveries: normal, snappy, vibrato, whisper, yell. Example: { \"lines\": { \"22\": { \"words\": { \"caca\": \"yell\" } } } }",
+  "sections": {},
+  "lines": {}
 }

@@ -55,3 +55,20 @@ test('whisper fades in gently and stays translucent', () => {
 test('unknown delivery falls back to normal', () => {
   assert.deepEqual(deliveryLook('???'), deliveryLook('normal'))
 })
+
+test('vibrato follows the measured wobble frequency and depth', () => {
+  const wobble = { hz: 5, depth: 0.25 }
+  const a = wordStyle('vibrato', 1.0, wobble)
+  const b = wordStyle('vibrato', 1.2, wobble) // one period at 5 Hz
+  assert.ok(Math.abs(a.ty - b.ty) < 1e-9)
+  const amplitude = (w) => {
+    let max = 0
+    for (let t = 1; t < 1.5; t += 0.005) max = Math.max(max, Math.abs(wordStyle('vibrato', t, w).ty))
+    return max
+  }
+  assert.ok(amplitude({ hz: 5, depth: 0.5 }) > amplitude({ hz: 5, depth: 0.2 }))
+})
+
+test('vibrato without measurements keeps the default frequency', () => {
+  assert.deepEqual(wordStyle('vibrato', 1.0, null), wordStyle('vibrato', 1.0))
+})

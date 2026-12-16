@@ -46,17 +46,18 @@ const STYLES = {
     return { ...REST }
   },
 
-  // Eases in, then wobbles at the vibrato rate.
-  vibrato(age) {
+  // Eases in, then wobbles at the measured vibrato rate and depth (defaults if not measured).
+  vibrato(age, wobble) {
     const env = clamp((age - 0.1) / 0.3, 0, 1)
-    const phase = TAU * VIBRATO_HZ * age
+    const phase = TAU * (wobble?.hz ?? VIBRATO_HZ) * age
+    const strength = wobble ? clamp(wobble.depth / 0.25, 0.6, 1.6) : 1
     return {
       ...REST,
       pop: 0.9 + 0.1 * clamp(age / 0.2, 0, 1),
       opacity: clamp(age / 0.2, 0, 1),
-      tx: 3 * env * Math.sin(phase + Math.PI / 3),
-      ty: 12 * env * Math.sin(phase),
-      rot: 3.5 * env * Math.sin(phase + Math.PI / 2),
+      tx: 3 * strength * env * Math.sin(phase + Math.PI / 3),
+      ty: 12 * strength * env * Math.sin(phase),
+      rot: 3.5 * strength * env * Math.sin(phase + Math.PI / 2),
     }
   },
 
@@ -80,7 +81,7 @@ const STYLES = {
   },
 }
 
-export function wordStyle(delivery, age) {
+export function wordStyle(delivery, age, wobble = null) {
   if (age < 0) return { visible: false, pop: 1, opacity: 1, tx: 0, ty: 0, rot: 0 }
-  return (STYLES[delivery] ?? STYLES.normal)(age)
+  return (STYLES[delivery] ?? STYLES.normal)(age, wobble)
 }

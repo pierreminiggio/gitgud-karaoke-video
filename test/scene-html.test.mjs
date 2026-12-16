@@ -6,9 +6,13 @@ import { computeFrame } from '../src/frame.mjs'
 import { sceneHtml } from '../src/scene-html.mjs'
 
 const song = loadSong()
+const mid = (line, token) => {
+  const t = song.lines[line].tokens[token]
+  return t.onset + t.duration / 2
+}
 
 test('scene contains the lyric words and the section name', () => {
-  const html = sceneHtml(computeFrame(song, 138.0))
+  const html = sceneHtml(computeFrame(song, mid(22, 1)))
   assert.ok(html.includes('pues'))
   assert.ok(html.includes('Bridge'))
 })
@@ -17,11 +21,11 @@ test('scene renders one poop emoji per poop', () => {
   const frame = computeFrame(song, song.lines[22].poopAt + 1.5)
   const html = sceneHtml(frame)
   assert.equal(html.split('💩').length - 1, frame.poops.length)
-  assert.equal(sceneHtml(computeFrame(song, 50)).includes('💩'), false)
+  assert.equal(sceneHtml(computeFrame(song, mid(5, 1))).includes('💩'), false)
 })
 
 test('ghost, singing and sung words get different classes', () => {
-  const html = sceneHtml(computeFrame(song, 138.0))
+  const html = sceneHtml(computeFrame(song, mid(22, 1)))
   assert.ok(html.includes('tok sung'))
   assert.ok(html.includes('tok singing'))
   assert.ok(html.includes('tok ghost'))

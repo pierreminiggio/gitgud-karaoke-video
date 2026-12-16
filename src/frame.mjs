@@ -36,7 +36,7 @@ export function computeFrame(song, t) {
       size: look.size,
       weight: look.weight,
       letterSpacing: look.letterSpacing,
-      style: wordStyle(token.delivery, age),
+      style: wordStyle(token.delivery, age, token.wobble),
     }
   })
   return {
