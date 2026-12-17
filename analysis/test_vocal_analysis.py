@@ -12,6 +12,9 @@ from vocal_analysis import (
     hiband_attacks,
     bump_candidates,
     rms_envelope,
+    token_kind,
+    slot_loudness_rise,
+    merge_consonant_vowel,
     token_ends,
     measure_wobble,
     classify_token,
@@ -301,11 +304,13 @@ def test_attack_candidates_weigh_re_attacks_inside_a_loud_note_less():
         assert strengths[1] < 0.5 * strengths[0]
 
 
-def test_merge_candidates_drops_a_duplicate_of_the_same_attack():
+def test_merge_candidates_merges_duplicates_keeping_the_earlier_time_and_the_stronger_evidence():
     from vocal_analysis import merge_candidates
 
-    times, strengths = merge_candidates([19.08], [0.8], [19.03, 20.0], [1.9, 1.0])
-    assert list(times) == [19.08, 20.0]
+    # the consonant burst (5.96, strong) and the vowel attack (6.01, weak) are the same syllable
+    times, strengths = merge_candidates([6.01, 19.08], [0.43, 0.8], [5.96, 19.03, 20.0], [1.7, 1.9, 1.0])
+    assert list(times) == pytest.approx([5.96, 19.03, 20.0])
+    assert list(strengths) == pytest.approx([1.7, 1.9, 1.0])
 
 
 def test_drop_redundant_bumps_removes_the_vowel_of_an_already_detected_syllable():
@@ -361,3 +366,93 @@ def test_line_final_mins_are_derived_from_where_the_voice_stops():
     mins = line_final_mins([1.0, 6.0], env, DT)
     assert mins[0] == pytest.approx(1.0)  # never before the anchor
     assert 6.0 <= mins[1] <= 6.8
+
+
+# ---------- lyric-aware alignment: a "Good" is a loud vowel ----------
+
+def test_token_kind_recognises_the_loud_vowel_words():
+    assert token_kind('Good,') == 'good'
+    assert token_kind('Goo') == 'other'
+    assert token_kind('Git') == 'other'
+    assert token_kind('a,') == 'other'
+    assert token_kind('ood') == 'other'
+
+
+def test_slot_loudness_rise_measures_new_energy_not_decaying_tails():
+    env = silence(5)
+    add_burst(env, 1.0, 0.8, decay=0.3)
+    add_burst(env, 3.0, 0.3, decay=0.3)
+    slots = np.array([1.0, 1.25, 3.0])
+    loud = slot_loudness_rise(slots, env, DT)
+    assert loud[0] > loud[2] > 0  # loud burst > quiet burst
+    assert loud[1] < 0.2 * loud[0]  # a slot on the tail of the burst is not a new loud event
+
+
+def test_align_grid_puts_a_good_on_the_loud_event_not_on_a_weak_one_before_it():
+    # weak spurious sound at 0.75, loud burst at 1.0, another weak one at 1.25; words: Git Good Git
+    times = np.array([0.5, 0.75, 1.0, 1.25])
+    strengths = np.array([2.0, 0.7, 2.0, 0.7])
+    slot_times, slot_prior = GRID
+    loud = np.where(np.abs(slot_times - 1.0) < 0.01, 1.0, 0.05)
+    onsets = align_tokens_grid(
+        [3], [0.5], times, strengths, slot_times, slot_prior, token_kinds=[['other', 'good', 'other']], slot_loud=loud
+    )
+    assert onsets[0] == pytest.approx([0.5, 1.0, 1.25])
+
+
+# ---------- pins: word times confirmed by ear ----------
+
+def test_align_grid_pins_force_a_word_to_a_given_time_and_the_rest_adapts():
+    times = np.array([0.5, 0.75, 1.0, 1.25])
+    strengths = np.array([2.0, 0.7, 2.0, 0.7])
+    free = align_tokens_grid([3], [0.5], times, strengths, *GRID)
+    pinned = align_tokens_grid([3], [0.5], times, strengths, *GRID, pins={0: {1: 1.0}})
+    assert free[0][1] != pytest.approx(1.0)  # without the pin the loud burst goes to another word
+    assert pinned[0] == pytest.approx([0.5, 1.0, 1.25])
+
+
+def test_align_grid_pinned_time_is_used_exactly_even_between_slots():
+    times = np.array([0.5, 0.75, 1.0])
+    onsets = align_tokens_grid([3], [0.5], times, np.array([2.0] * 3), *GRID, pins={0: {1: 0.78}})
+    assert onsets[0][1] == 0.78
+
+
+def test_align_grid_contradictory_pins_are_reported():
+    times = np.array([0.5, 0.75, 1.0])
+    with pytest.raises(ValueError, match='pin'):
+        align_tokens_grid([3], [0.5], times, np.array([2.0] * 3), *GRID, pins={0: {1: 1.0, 2: 0.75}})
+    with pytest.raises(ValueError, match='pin'):  # two words cannot both start at 1.0
+        align_tokens_grid([3], [0.5], times, np.array([2.0] * 3), *GRID, pins={0: {1: 1.0, 2: 1.0}})
+
+
+def test_analyze_envelope_applies_pins_given_as_a_list():
+    env = silence(8)
+    for t0 in (0.5, 0.75, 1.0, 1.25):
+        add_burst(env, t0, 0.6, decay=0.08)
+    lines = [{'time': 0.0, 'text': 'Git Good Git'}]
+    pins = [{'line': 0, 'token': 1, 'onset': 1.0}]
+    timing = analyze_envelope(lines, env, DT, np.arange(0, 8, 0.5), pins=pins)
+    assert timing['lines'][0]['tokens'][1]['onset'] == pytest.approx(1.0, abs=0.01)
+
+
+# ---------- a consonant burst and the vowel right after it are one syllable ----------
+
+def test_merge_consonant_vowel_joins_a_burst_and_the_vowel_that_follows_in_quiet():
+    env = silence(4)
+    add_burst(env, 2.2, 0.6)  # the vowel; before it (2.0 - 2.2) the voice is quiet
+    times, strengths = merge_consonant_vowel([2.0, 2.2], [2.0, 1.4], env, DT)
+    assert list(times) == [2.0]
+    assert list(strengths) == [2.0]
+
+
+def test_merge_consonant_vowel_keeps_two_syllables_when_the_voice_is_loud_between_them():
+    env = silence(4)
+    env[190:260] = 0.5  # loud, sustained between the two attacks
+    times, _ = merge_consonant_vowel([2.0, 2.2], [2.0, 1.4], env, DT)
+    assert list(times) == [2.0, 2.2]
+
+
+def test_merge_consonant_vowel_keeps_attacks_that_are_far_apart():
+    env = silence(4)
+    times, _ = merge_consonant_vowel([1.0, 1.6], [2.0, 1.4], env, DT)
+    assert list(times) == [1.0, 1.6]

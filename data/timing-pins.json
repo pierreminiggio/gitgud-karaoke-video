@@ -1,0 +1,47 @@
+{
+  "_comment": "Word times confirmed by ear while watching the video. The analysis (analysis/analyze.py) places every other word around these. line = index in data/lyrics.json, token = 0-based syllable of the line (hyphens and spaces split syllables), onset = seconds. Add a pin whenever a word is clearly wrong: the audio analysis cannot tell the vibrato of a held word from a new syllable, your ears can.",
+  "pins": [
+    {
+      "line": 0,
+      "token": 3,
+      "onset": 4.6,
+      "why": "0:05 the loud Good of the 2nd 'Git Good'"
+    },
+    {
+      "line": 0,
+      "token": 9,
+      "onset": 6.66,
+      "why": "0:06 the loud Good after 'Git a Git a Git'"
+    },
+    {
+      "line": 1,
+      "token": 9,
+      "onset": 16.43,
+      "why": "0:14 the loud Good after 'Git a Git a Git' (not the Git before it)"
+    },
+    {
+      "line": 1,
+      "token": 10,
+      "onset": 17.04,
+      "why": "0:14 the Git right after that Good is fairly loud: the only strong event after it is the burst at 17.04"
+    },
+    {
+      "line": 3,
+      "token": 7,
+      "onset": 25.73,
+      "why": "0:25 the loud Git is the one after the quiet 'Git,'"
+    },
+    {
+      "line": 9,
+      "token": 4,
+      "onset": 46.82,
+      "why": "0:47 the loud last Good of 'Git Git Good, Git Good'"
+    },
+    {
+      "line": 10,
+      "token": 1,
+      "onset": 53.18,
+      "why": "0:52 the Good of the first 'Git Good' is said later, with the loud burst"
+    }
+  ]
+}

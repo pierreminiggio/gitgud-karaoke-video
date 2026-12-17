@@ -20,13 +20,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r analysis/requirements.txt
 
-      - name: Run analysis tests
-        run: python -m pytest analysis
-
       - name: Analyze the vocals
         run: python analysis/analyze.py
 
+      - name: Run analysis tests (including the facts confirmed by ear)
+        run: python -m pytest analysis
+
       - name: Upload timing and diagnostics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vocal-analysis

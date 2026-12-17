@@ -4,6 +4,8 @@ Pipeline: loudness envelope -> syllable attacks -> alignment of the lyric tokens
 attacks -> end of each word -> wobble (vibrato) and loudness features -> delivery label.
 Everything here works on the loudness envelope (an array + its time step), so it is easy to test.
 """
+import re
+
 import numpy as np
 from scipy.ndimage import uniform_filter1d
 from scipy.signal import find_peaks
@@ -67,6 +69,29 @@ def parse_tokens(text):
     return tokens
 
 
+def token_kind(text):
+    """'good' for the loud words "Good", 'other' for everything else ("Goo" starts a held vowel: not a loud attack)."""
+    return 'good' if re.sub(r'[^a-z]', '', text.lower()) == 'good' else 'other'
+
+
+def slot_loudness_rise(slot_times, rms, dt, window=0.3, before=0.1):
+    """How much new loud sound starts at each slot, relative to the loud parts of the song.
+    Based on the rise (peak after the slot minus the quietest point just before), so a slot on the
+    decaying tail of an earlier word does not count."""
+    rms = np.asarray(rms, dtype=float)
+    voiced = rms[rms > 0.1]
+    ref = float(np.percentile(voiced, 90)) if len(voiced) else 1.0
+    out = np.zeros(len(slot_times))
+    for n, t in enumerate(slot_times):
+        i = int(round(t / dt))
+        if i >= len(rms):
+            continue
+        after = rms[i : i + int(window / dt)].max()
+        low = rms[max(0, i - int(before / dt)) : i + 3].min()
+        out[n] = max(0.0, after - low) / ref
+    return out
+
+
 GRID_PRIOR = (0.0, 2.0, 0.15, 2.0)  # cost of a slot: on the beat, 16th, 8th, 16th (16ths need strong evidence)
 
 
@@ -103,7 +128,8 @@ def estimate_grid_offset(attack_times, beats):
 
 def align_tokens_grid(
     token_counts, anchors, attack_times, attack_strengths, slot_times, slot_prior,
-    bump_times=None, bump_strengths=None, final_mins=None, lam=0.5, ka=8.0, eps=0.15, empty=0.8, tail=0.1, radius=0.08,
+    bump_times=None, bump_strengths=None, final_mins=None, token_kinds=None, slot_loud=None, pins=None,
+    good_weight=3.0, good_floor=0.7, evidence_scale=1.0, unclaimed_floor=0.0, lam=0.5, ka=8.0, eps=0.15, empty=0.8, tail=0.1, radius=0.08,
 ):
     """Put every lyric token on a beat-grid slot (dynamic programming, line by line).
 
@@ -146,14 +172,37 @@ def align_tokens_grid(
             if abs(times[j] - t) <= radius:
                 reward[j] = max(reward[j], 0.5 * (s + 0.3))
 
+        reward = reward * evidence_scale
+        if slot_loud is not None:
+            unclaimed = np.where(slot_loud[idx] >= unclaimed_floor, unclaimed, 0.0)  # weak sounds are not worth claiming
         cum = np.cumsum(unclaimed)
         cum_prev = np.concatenate([[0.0], cum[:-1]])
         pos = np.arange(g)
         inf = 1e18
         dp = np.full((n, g), inf)
         back = np.zeros((n, g), dtype=np.int32)
-        local = prior - reward + empty * (reward == 0)  # a slot with no audio evidence at all is a last resort
-        dp[0] = local + ka * np.abs(times - anchor) + lam * cum_prev + eps * pos
+        base_local = prior - reward + empty * (reward == 0)  # a slot with no audio evidence at all is a last resort
+        loud = slot_loud[idx] if slot_loud is not None else None
+        kinds = token_kinds[line] if token_kinds is not None else ['other'] * n
+        # a "Good" is a loud vowel: it cannot sit on a weak sound
+        local = np.array([
+            base_local + (good_weight * np.maximum(0.0, good_floor - loud) if kinds[k] == 'good' and loud is not None else 0.0)
+            for k in range(n)
+        ])
+        pinned = {}
+        for k, t in sorted((pins or {}).get(line, {}).items()):
+            j = int(np.argmin(np.abs(times - t)))
+            if k >= n or abs(times[j] - t) > 0.14:
+                raise ValueError(f'Bad pin on line {line}: word {k} at {t}s is outside the line')
+            pinned[k] = (j, t)
+        for (k1, (j1, _)), (k2, (j2, _)) in zip(list(pinned.items()), list(pinned.items())[1:]):
+            if j2 - j1 < k2 - k1:
+                raise ValueError(f'Contradictory pins on line {line}: words {k1} and {k2} cannot be that close')
+        for k, (j, _) in pinned.items():
+            forbid = np.full(g, 1e6)
+            forbid[j] = 0.0
+            local[k] = local[k] + forbid
+        dp[0] = local[0] + ka * np.abs(times - anchor) + lam * cum_prev + eps * pos
         for k in range(1, n):
             base = dp[k - 1] - lam * cum - eps * pos
             run_min = np.full(g, inf)
@@ -163,7 +212,7 @@ def align_tokens_grid(
                 run_min[j], run_arg[j] = best, best_arg
                 if base[j] < best:
                     best, best_arg = base[j], j
-            dp[k] = run_min + lam * cum_prev + eps * (pos - 1) + local
+            dp[k] = run_min + lam * cum_prev + eps * (pos - 1) + local[k]
             back[k] = run_arg
         # the last word of a line cannot come long before the voice stops
         final_min = final_mins[line] if final_mins is not None else times[0]
@@ -177,6 +226,8 @@ def align_tokens_grid(
 
         onsets = [float(found[j]) if not np.isnan(found[j]) else float(times[j]) for j in path]
         onsets[0] = float(anchor)
+        for k, (_, t) in pinned.items():
+            onsets[k] = float(t)
         for k in range(1, n):  # strictly increasing
             onsets[k] = max(onsets[k], onsets[k - 1] + 0.01)
         result.append(onsets)
@@ -288,19 +339,48 @@ def line_final_mins(anchors, rms, dt, next_gap=0.1, held=1.5, level=0.1):
 
 
 def merge_candidates(primary_times, primary_strengths, extra_times, extra_strengths, tol=0.08):
-    """Union of two candidate lists; an extra candidate close to a primary one is dropped."""
-    primary_times = np.asarray(primary_times, dtype=float)
-    times, strengths = list(primary_times), list(primary_strengths)
+    """Union of two candidate lists. Candidates within `tol` are the same syllable: keep the earlier
+    time (the consonant starts the word) and the stronger evidence."""
+    times = [float(t) for t in primary_times]
+    strengths = [float(s) for s in primary_strengths]
+    primary = np.asarray(times)
     for t, s in zip(extra_times, extra_strengths):
-        if len(primary_times) and np.min(np.abs(primary_times - t)) < tol:
-            continue
-        times.append(float(t))
-        strengths.append(float(s))
+        close = np.where(np.abs(primary - t) < tol)[0] if len(primary) else []
+        if len(close):
+            i = int(close[np.argmin(np.abs(primary[close] - t))])
+            times[i] = min(times[i], float(t))
+            strengths[i] = max(strengths[i], float(s))
+        else:
+            times.append(float(t))
+            strengths.append(float(s))
     order = np.argsort(times)
     return np.array(times)[order], np.array(strengths)[order]
 
 
-def analyze_envelope(lines, rms, dt, beats, extra=None):
+def _pins_by_line(pins):
+    by_line = {}
+    for pin in pins or []:
+        by_line.setdefault(pin['line'], {})[pin['token']] = pin['onset']
+    return by_line
+
+
+def merge_consonant_vowel(times, strengths, rms, dt, window=0.25, quiet=0.2):
+    """A consonant burst and the vowel attack right after it (quiet in between) are one syllable:
+    keep the burst time and the stronger evidence."""
+    rms = np.asarray(rms, dtype=float)
+    out_t, out_s = [], []
+    for t, s in zip(times, strengths):
+        if out_t and t - out_t[-1] <= window:
+            level = rms[max(0, int(round((t - 0.03) / dt)))] if int(round((t - 0.03) / dt)) < len(rms) else 0.0
+            if level < quiet:
+                out_s[-1] = max(out_s[-1], float(s))
+                continue
+        out_t.append(float(t))
+        out_s.append(float(s))
+    return np.array(out_t), np.array(out_s)
+
+
+def analyze_envelope(lines, rms, dt, beats, extra=None, pins=None):
     """Timing and delivery of every lyric token. `extra` may hold hi-band attacks and vowel bumps:
     {'hi': (times, strengths), 'bumps': (times, strengths)}."""
     rms = np.asarray(rms, dtype=float)
@@ -308,6 +388,7 @@ def analyze_envelope(lines, rms, dt, beats, extra=None):
     rms_times, rms_strengths = attack_candidates(rms, dt)
     hi_times, hi_strengths = extra.get('hi', ([], []))
     attack_times, attack_strengths = merge_candidates(rms_times, rms_strengths, hi_times, hi_strengths)
+    attack_times, attack_strengths = merge_consonant_vowel(attack_times, attack_strengths, rms, dt)
     anchors = find_anchors([line['time'] for line in lines], attack_times)
     bump_times, bump_strengths = drop_redundant_bumps(*extra.get('bumps', ([], [])), attack_times)
 
@@ -319,6 +400,9 @@ def analyze_envelope(lines, rms, dt, beats, extra=None):
     per_line = align_tokens_grid(
         counts, anchors, attack_times, attack_strengths, slot_times, slot_prior, bump_times, bump_strengths,
         final_mins=line_final_mins(anchors, rms, dt),
+        token_kinds=[[token_kind(text) for text, parallel in tokens if not parallel] for tokens in parsed],
+        slot_loud=slot_loudness_rise(slot_times, rms, dt),
+        pins=_pins_by_line(pins),
     )
     flat = [onset for onsets in per_line for onset in onsets]
     flat_ends = token_ends(flat, rms, dt)
@@ -398,11 +482,11 @@ def bump_candidates(y, sr, dt, prominence=0.10, distance=0.11):
     return peaks * dt, np.minimum(props['prominences'] / 0.5, 1.0) * 0.9
 
 
-def analyze_vocals(lines, y, sr, beats):
+def analyze_vocals(lines, y, sr, beats, pins=None):
     """Full analysis of an isolated vocal track."""
     rms, dt = rms_envelope(y, sr)
     extra = {'hi': hiband_attacks(y, sr, dt, rms=rms), 'bumps': bump_candidates(y, sr, dt)}
-    return analyze_envelope(lines, rms, dt, beats, extra)
+    return analyze_envelope(lines, rms, dt, beats, extra, pins)
 
 
 def track_beats(y, sr, hop=HOP):

@@ -21,6 +21,7 @@ VOCALS = ROOT / 'assets' / 'gitgud_voices.flac'
 MIX = ROOT / 'assets' / 'gitgud.mp3'
 LYRICS = ROOT / 'data' / 'lyrics.json'
 TIMING = ROOT / 'data' / 'timing.json'
+PINS = ROOT / 'data' / 'timing-pins.json'
 OUT = ROOT / 'out' / 'analysis'
 
 COLORS = {'normal': '#555555', 'snappy': '#e08000', 'vibrato': '#1a8f1a', 'whisper': '#2a6fdb', 'yell': '#d01010'}
@@ -66,7 +67,9 @@ def main():
     beats = track_beats(mix, sr)
     print(f'Beats: {len(beats)} (tempo about {60 / float(np.median(np.diff(beats))):.1f} BPM)')
     rms, dt = rms_envelope(y, sr)
-    timing = analyze_vocals(lines, y, sr, beats)
+    pins = json.loads(PINS.read_text())['pins'] if PINS.exists() else []
+    print(f'Pins: {len(pins)}')
+    timing = analyze_vocals(lines, y, sr, beats, pins)
     timing['source'] = VOCALS.name
     TIMING.write_text(json.dumps(timing, indent=1) + '\n')
     counts = {}
