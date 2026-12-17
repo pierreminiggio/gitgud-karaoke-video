@@ -6,111 +6,114 @@
    "tokens": [
     {
      "onset": 1.844,
-     "end": 2.506,
+     "end": 2.405,
      "peak": 0.311,
-     "attack": 2.132,
+     "attack": 1.631,
      "wobble": null,
      "delivery": "whisper"
     },
     {
-     "onset": 2.506,
+     "onset": 2.405,
      "end": 3.307,
      "peak": 0.675,
-     "attack": 1.274,
+     "attack": 1.632,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 3.718,
-     "end": 4.31,
+     "end": 4.25,
      "peak": 0.786,
-     "attack": 1.849,
+     "attack": 1.507,
      "wobble": null,
      "delivery": "yell"
     },
     {
+     "onset": 4.25,
+     "end": 4.6,
+     "peak": 0.287,
+     "attack": 0.343,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 4.6,
-     "end": 5.322,
+     "end": 5.172,
      "peak": 0.758,
      "attack": 1.953,
      "wobble": null,
      "delivery": "yell"
     },
     {
+     "onset": 5.172,
+     "end": 5.382,
+     "peak": 0.238,
+     "attack": 0.751,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 5.382,
-     "end": 5.713,
+     "end": 5.638,
      "peak": 0.63,
-     "attack": 0.993,
+     "attack": 0.814,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 5.713,
-     "end": 5.823,
-     "peak": 0.548,
-     "attack": 0.918,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 5.823,
-     "end": 6.575,
-     "peak": 0.623,
-     "attack": 0.588,
+     "onset": 5.638,
+     "end": 6.164,
+     "peak": 0.582,
+     "attack": 0.0,
      "wobble": {
-      "hz": 5.65,
-      "depth": 0.223
+      "hz": 4.97,
+      "depth": 0.245
      },
      "delivery": "vibrato"
     },
     {
+     "onset": 6.164,
+     "end": 6.465,
+     "peak": 0.57,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 6.465,
+     "end": 6.665,
+     "peak": 0.188,
+     "attack": 0.614,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 6.665,
-     "end": 7.627,
+     "end": 7.222,
      "peak": 0.778,
      "attack": 1.171,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 7.908,
-     "end": 8.038,
-     "peak": 0.256,
-     "attack": 1.135,
-     "wobble": null,
-     "delivery": "whisper"
+     "onset": 7.222,
+     "end": 7.738,
+     "peak": 0.538,
+     "attack": 0.0,
+     "wobble": {
+      "hz": 4.77,
+      "depth": 0.2
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 8.038,
-     "end": 8.66,
-     "peak": 0.444,
-     "attack": 0.936,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 8.66,
-     "end": 8.96,
+     "end": 9.522,
      "peak": 0.473,
-     "attack": 0.892,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 8.96,
-     "end": 9.131,
-     "peak": 0.333,
-     "attack": 0.602,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 9.131,
-     "end": 9.662,
-     "peak": 0.332,
-     "attack": 0.493,
+     "attack": 0.936,
      "wobble": {
-      "hz": 6.24,
-      "depth": 0.254
+      "hz": 6.33,
+      "depth": 0.302
      },
      "delivery": "vibrato"
     }
@@ -121,19 +124,14 @@
    "tokens": [
     {
      "onset": 10.133,
-     "end": 10.554,
-     "peak": 0.512,
-     "attack": 2.354,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 10.554,
      "end": 10.885,
      "peak": 0.568,
-     "attack": 0.497,
-     "wobble": null,
-     "delivery": "normal"
+     "attack": 2.354,
+     "wobble": {
+      "hz": 4.58,
+      "depth": 0.248
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 10.915,
@@ -161,27 +159,30 @@
     },
     {
      "onset": 13.871,
-     "end": 14.242,
+     "end": 14.132,
      "peak": 0.549,
      "attack": 1.437,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 14.242,
-     "end": 14.463,
+     "onset": 14.132,
+     "end": 14.834,
      "peak": 0.688,
-     "attack": 1.037,
-     "wobble": null,
-     "delivery": "normal"
+     "attack": 0.54,
+     "wobble": {
+      "hz": 5.55,
+      "depth": 0.244
+     },
+     "delivery": "vibrato"
     },
     {
-     "onset": 14.463,
-     "end": 14.834,
-     "peak": 0.589,
-     "attack": 0.684,
+     "onset": 14.854,
+     "end": 15.094,
+     "peak": 0.115,
+     "attack": 0.95,
      "wobble": null,
-     "delivery": "normal"
+     "delivery": "whisper"
     },
     {
      "onset": 15.094,
@@ -201,9 +202,17 @@
     },
     {
      "onset": 16.728,
-     "end": 17.109,
+     "end": 17.039,
      "peak": 0.387,
-     "attack": 0.478,
+     "attack": 0.474,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
+     "onset": 17.039,
+     "end": 17.229,
+     "peak": 0.148,
+     "attack": 2.032,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -222,9 +231,17 @@
    "tokens": [
     {
      "onset": 18.572,
+     "end": 18.853,
+     "peak": 0.487,
+     "attack": 1.068,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 18.853,
      "end": 19.083,
      "peak": 0.533,
-     "attack": 1.301,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
@@ -254,14 +271,19 @@
     },
     {
      "onset": 19.895,
+     "end": 20.166,
+     "peak": 0.521,
+     "attack": 0.463,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 20.166,
      "end": 20.416,
      "peak": 0.578,
-     "attack": 0.728,
-     "wobble": {
-      "hz": 7.89,
-      "depth": 0.221
-     },
-     "delivery": "vibrato"
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
     },
     {
      "onset": 20.466,
@@ -273,27 +295,14 @@
     },
     {
      "onset": 21.008,
-     "end": 21.418,
+     "end": 22.04,
      "peak": 0.475,
      "attack": 1.319,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 21.418,
-     "end": 21.559,
-     "peak": 0.404,
-     "attack": 0.817,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 21.559,
-     "end": 22.06,
-     "peak": 0.359,
-     "attack": 0.565,
-     "wobble": null,
-     "delivery": "whisper"
+     "wobble": {
+      "hz": 8.38,
+      "depth": 0.219
+     },
+     "delivery": "vibrato"
     }
    ]
   },
@@ -301,10 +310,10 @@
    "index": 3,
    "tokens": [
     {
-     "onset": 23.303,
+     "onset": 23.062,
      "end": 23.393,
      "peak": 0.521,
-     "attack": 0.59,
+     "attack": 0.91,
      "wobble": null,
      "delivery": "normal"
     },
@@ -318,43 +327,27 @@
     },
     {
      "onset": 23.844,
-     "end": 24.195,
+     "end": 24.385,
      "peak": 0.747,
      "attack": 1.679,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 24.195,
-     "end": 24.556,
-     "peak": 0.547,
-     "attack": 0.47,
+     "onset": 24.385,
+     "end": 24.746,
+     "peak": 0.191,
+     "attack": 0.0,
      "wobble": null,
-     "delivery": "normal"
+     "delivery": "whisper"
     },
     {
      "onset": 24.906,
-     "end": 25.107,
+     "end": 25.448,
      "peak": 0.63,
      "attack": 1.84,
      "wobble": null,
-     "delivery": "snappy"
-    },
-    {
-     "onset": 25.107,
-     "end": 25.387,
-     "peak": 0.583,
-     "attack": 0.55,
-     "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 25.387,
-     "end": 25.478,
-     "peak": 0.306,
-     "attack": 0.714,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 25.478,
@@ -366,17 +359,33 @@
     },
     {
      "onset": 25.748,
-     "end": 26.33,
+     "end": 25.979,
      "peak": 0.75,
      "attack": 1.25,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 26.33,
-     "end": 26.73,
+     "onset": 25.979,
+     "end": 26.24,
+     "peak": 0.64,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 26.24,
+     "end": 26.5,
      "peak": 0.569,
-     "attack": 0.498,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 26.5,
+     "end": 26.831,
+     "peak": 0.464,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     }
@@ -395,27 +404,35 @@
     },
     {
      "onset": 27.592,
-     "end": 28.023,
+     "end": 27.843,
      "peak": 0.795,
      "attack": 1.287,
      "wobble": null,
      "delivery": "yell"
     },
     {
+     "onset": 27.843,
+     "end": 28.084,
+     "peak": 0.505,
+     "attack": 0.53,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
      "onset": 28.084,
-     "end": 28.424,
+     "end": 28.615,
      "peak": 0.778,
      "attack": 1.336,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 28.424,
+     "onset": 28.615,
      "end": 28.986,
-     "peak": 0.743,
-     "attack": 0.652,
+     "peak": 0.662,
+     "attack": 0.0,
      "wobble": null,
-     "delivery": "yell"
+     "delivery": "normal"
     },
     {
      "onset": 28.986,
@@ -427,19 +444,11 @@
     },
     {
      "onset": 29.186,
-     "end": 29.296,
+     "end": 29.447,
      "peak": 0.68,
      "attack": 0.945,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 29.296,
-     "end": 29.447,
-     "peak": 0.333,
-     "attack": 0.641,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 29.447,
@@ -451,17 +460,17 @@
     },
     {
      "onset": 29.697,
-     "end": 30.048,
+     "end": 30.199,
      "peak": 0.763,
      "attack": 1.221,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 30.048,
+     "onset": 30.199,
      "end": 30.569,
-     "peak": 0.471,
-     "attack": 0.567,
+     "peak": 0.442,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     }
@@ -471,26 +480,18 @@
    "index": 5,
    "tokens": [
     {
-     "onset": 30.98,
+     "onset": 30.9,
      "end": 31.16,
      "peak": 0.317,
-     "attack": 0.866,
+     "attack": 1.322,
      "wobble": null,
      "delivery": "whisper"
     },
     {
      "onset": 31.211,
-     "end": 31.321,
+     "end": 31.521,
      "peak": 0.24,
      "attack": 1.537,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 31.321,
-     "end": 31.521,
-     "peak": 0.105,
-     "attack": 0.705,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -498,7 +499,7 @@
      "onset": 31.521,
      "end": 32.073,
      "peak": 0.683,
-     "attack": 1.197,
+     "attack": 1.108,
      "wobble": null,
      "delivery": "normal"
     },
@@ -512,12 +513,20 @@
     },
     {
      "onset": 32.313,
-     "end": 33.125,
+     "end": 32.554,
      "peak": 0.743,
      "attack": 0.771,
+     "wobble": null,
+     "delivery": "yell"
+    },
+    {
+     "onset": 32.554,
+     "end": 33.125,
+     "peak": 0.528,
+     "attack": 0.776,
      "wobble": {
-      "hz": 6.72,
-      "depth": 0.24
+      "hz": 7.99,
+      "depth": 0.245
      },
      "delivery": "vibrato"
     }
@@ -584,14 +593,19 @@
    "tokens": [
     {
      "onset": 36.593,
-     "end": 37.344,
+     "end": 37.084,
      "peak": 0.73,
      "attack": 1.942,
-     "wobble": {
-      "hz": 7.6,
-      "depth": 0.233
-     },
-     "delivery": "vibrato"
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 37.084,
+     "end": 37.344,
+     "peak": 0.588,
+     "attack": 0.566,
+     "wobble": null,
+     "delivery": "normal"
     },
     {
      "onset": 37.344,
@@ -603,30 +617,19 @@
     },
     {
      "onset": 37.645,
-     "end": 38.226,
-     "peak": 0.685,
+     "end": 37.886,
+     "peak": 0.606,
      "attack": 0.911,
-     "wobble": {
-      "hz": 5.85,
-      "depth": 0.217
-     },
-     "delivery": "vibrato"
-    },
-    {
-     "onset": 38.226,
-     "end": 38.878,
-     "peak": 0.498,
-     "attack": 0.753,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 38.948,
-     "end": 39.169,
-     "peak": 0.151,
-     "attack": 0.931,
+     "onset": 37.886,
+     "end": 38.818,
+     "peak": 0.685,
+     "attack": 0.454,
      "wobble": null,
-     "delivery": "whisper"
+     "delivery": "normal"
     }
    ]
   },
@@ -635,17 +638,17 @@
    "tokens": [
     {
      "onset": 39.71,
-     "end": 39.99,
+     "end": 39.91,
      "peak": 0.302,
      "attack": 2.036,
      "wobble": null,
      "delivery": "whisper"
     },
     {
-     "onset": 39.99,
+     "onset": 39.91,
      "end": 40.542,
      "peak": 0.68,
-     "attack": 1.115,
+     "attack": 1.917,
      "wobble": null,
      "delivery": "normal"
     },
@@ -672,7 +675,7 @@
      "onset": 41.835,
      "end": 42.306,
      "peak": 0.721,
-     "attack": 1.622,
+     "attack": 1.286,
      "wobble": null,
      "delivery": "normal"
     },
@@ -693,23 +696,15 @@
      "onset": 44.01,
      "end": 44.441,
      "peak": 0.619,
-     "attack": 1.595,
+     "attack": 1.509,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 44.441,
-     "end": 44.551,
-     "peak": 0.56,
-     "attack": 1.231,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 44.551,
      "end": 44.801,
      "peak": 0.595,
-     "attack": 0.624,
+     "attack": 1.231,
      "wobble": null,
      "delivery": "normal"
     },
@@ -723,89 +718,103 @@
     },
     {
      "onset": 46.074,
-     "end": 46.776,
+     "end": 46.586,
      "peak": 0.581,
-     "attack": 1.558,
+     "attack": 0.985,
      "wobble": null,
      "delivery": "normal"
     },
     {
+     "onset": 46.586,
+     "end": 46.836,
+     "peak": 0.334,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 46.836,
-     "end": 47.457,
+     "end": 47.117,
      "peak": 0.735,
      "attack": 1.377,
      "wobble": null,
      "delivery": "normal"
     },
     {
+     "onset": 47.117,
+     "end": 47.497,
+     "peak": 0.67,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
      "onset": 47.648,
-     "end": 47.979,
+     "end": 48.229,
      "peak": 0.675,
      "attack": 1.265,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 47.979,
-     "end": 48.089,
-     "peak": 0.458,
-     "attack": 0.581,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 48.089,
-     "end": 48.229,
-     "peak": 0.432,
-     "attack": 0.513,
-     "wobble": null,
-     "delivery": "normal"
+     "wobble": {
+      "hz": 7.5,
+      "depth": 0.229
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 48.229,
-     "end": 48.52,
+     "end": 48.76,
      "peak": 0.588,
      "attack": 0.662,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 48.52,
-     "end": 48.76,
-     "peak": 0.538,
-     "attack": 0.55,
-     "wobble": null,
-     "delivery": "normal"
+     "wobble": {
+      "hz": 6.82,
+      "depth": 0.201
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 48.76,
      "end": 48.931,
      "peak": 0.146,
-     "attack": 0.451,
+     "attack": 0.171,
      "wobble": null,
      "delivery": "whisper"
     },
     {
      "onset": 48.931,
-     "end": 49.702,
+     "end": 49.222,
      "peak": 0.647,
      "attack": 2.031,
+     "wobble": null,
+     "delivery": "snappy"
+    },
+    {
+     "onset": 49.222,
+     "end": 49.712,
+     "peak": 0.552,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 50.264,
-     "end": 50.935,
+     "end": 50.855,
      "peak": 0.606,
-     "attack": 1.324,
+     "attack": 0.529,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 50.855,
+     "end": 51.025,
+     "peak": 0.22,
+     "attack": 0.543,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 51.025,
      "end": 51.336,
      "peak": 0.623,
-     "attack": 0.728,
+     "attack": 0.37,
      "wobble": null,
      "delivery": "normal"
     },
@@ -826,7 +835,7 @@
      "onset": 52.379,
      "end": 52.659,
      "peak": 0.642,
-     "attack": 1.49,
+     "attack": 0.788,
      "wobble": null,
      "delivery": "normal"
     },
@@ -842,7 +851,7 @@
      "onset": 52.9,
      "end": 53.1,
      "peak": 0.234,
-     "attack": 0.606,
+     "attack": 0.443,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -856,11 +865,19 @@
     },
     {
      "onset": 54.483,
-     "end": 55.145,
+     "end": 55.065,
      "peak": 0.745,
-     "attack": 1.757,
+     "attack": 1.552,
      "wobble": null,
      "delivery": "yell"
+    },
+    {
+     "onset": 55.065,
+     "end": 55.285,
+     "peak": 0.143,
+     "attack": 1.178,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 55.285,
@@ -880,43 +897,41 @@
     },
     {
      "onset": 56.588,
-     "end": 56.728,
-     "peak": 0.554,
-     "attack": 0.596,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 56.728,
-     "end": 56.899,
-     "peak": 0.642,
-     "attack": 0.726,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 56.899,
-     "end": 57.209,
+     "end": 57.119,
      "peak": 0.677,
-     "attack": 0.423,
-     "wobble": null,
-     "delivery": "normal"
+     "attack": 0.596,
+     "wobble": {
+      "hz": 5.85,
+      "depth": 0.232
+     },
+     "delivery": "vibrato"
     },
     {
-     "onset": 57.33,
-     "end": 57.971,
+     "onset": 57.119,
+     "end": 58.101,
      "peak": 0.647,
-     "attack": 1.29,
-     "wobble": null,
-     "delivery": "normal"
+     "attack": 1.641,
+     "wobble": {
+      "hz": 5.26,
+      "depth": 0.216
+     },
+     "delivery": "vibrato"
     },
     {
-     "onset": 57.971,
+     "onset": 58.703,
      "end": 59.194,
      "peak": 0.661,
-     "attack": 0.47,
+     "attack": 2.586,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 59.254,
+     "end": 59.444,
+     "peak": 0.097,
+     "attack": 1.201,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 59.485,
@@ -930,7 +945,7 @@
      "onset": 60.858,
      "end": 61.319,
      "peak": 0.564,
-     "attack": 1.554,
+     "attack": 0.665,
      "wobble": null,
      "delivery": "normal"
     }
@@ -957,27 +972,27 @@
     },
     {
      "onset": 64.025,
-     "end": 64.386,
+     "end": 64.281,
      "peak": 0.724,
      "attack": 1.517,
      "wobble": null,
-     "delivery": "normal"
+     "delivery": "snappy"
+    },
+    {
+     "onset": 64.281,
+     "end": 64.676,
+     "peak": 0.308,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 65.037,
      "end": 65.418,
      "peak": 0.489,
-     "attack": 1.589,
+     "attack": 0.878,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 65.799,
-     "end": 65.939,
-     "peak": 0.089,
-     "attack": 1.014,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 66.18,
@@ -1015,7 +1030,7 @@
      "onset": 67.994,
      "end": 68.274,
      "peak": 0.337,
-     "attack": 0.471,
+     "attack": 0.342,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -1042,9 +1057,17 @@
     },
     {
      "onset": 70.319,
-     "end": 70.94,
+     "end": 70.62,
      "peak": 0.652,
      "attack": 2.382,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 70.62,
+     "end": 70.961,
+     "peak": 0.492,
+     "attack": 1.26,
      "wobble": null,
      "delivery": "normal"
     },
@@ -1052,15 +1075,7 @@
      "onset": 71.442,
      "end": 71.843,
      "peak": 0.772,
-     "attack": 1.93,
-     "wobble": null,
-     "delivery": "yell"
-    },
-    {
-     "onset": 72.564,
-     "end": 72.955,
-     "peak": 0.754,
-     "attack": 2.304,
+     "attack": 1.917,
      "wobble": null,
      "delivery": "yell"
     },
@@ -1076,7 +1091,7 @@
      "onset": 74.559,
      "end": 74.94,
      "peak": 0.741,
-     "attack": 1.695,
+     "attack": 1.386,
      "wobble": null,
      "delivery": "yell"
     },
@@ -1084,7 +1099,7 @@
      "onset": 75.671,
      "end": 76.002,
      "peak": 0.777,
-     "attack": 2.01,
+     "attack": 1.602,
      "wobble": null,
      "delivery": "yell"
     },
@@ -1143,28 +1158,25 @@
     },
     {
      "onset": 79.821,
-     "end": 80.773,
-     "peak": 0.848,
-     "attack": 2.115,
-     "wobble": {
-      "hz": 8.28,
-      "depth": 0.209
-     },
-     "delivery": "vibrato"
-    },
-    {
-     "onset": 80.933,
-     "end": 81.284,
-     "peak": 0.553,
-     "attack": 1.708,
+     "end": 80.201,
+     "peak": 0.685,
+     "attack": 1.476,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 81.314,
+     "onset": 80.201,
+     "end": 80.773,
+     "peak": 0.848,
+     "attack": 0.745,
+     "wobble": null,
+     "delivery": "yell"
+    },
+    {
+     "onset": 80.933,
      "end": 81.775,
      "peak": 0.759,
-     "attack": 1.684,
+     "attack": 1.708,
      "wobble": null,
      "delivery": "yell"
     },
@@ -1231,33 +1243,41 @@
    "tokens": [
     {
      "onset": 86.225,
-     "end": 86.355,
+     "end": 86.867,
      "peak": 0.636,
      "attack": 2.201,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 86.867,
+     "end": 87.057,
+     "peak": 0.15,
+     "attack": 1.207,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
+     "onset": 87.057,
+     "end": 87.278,
+     "peak": 0.718,
+     "attack": 1.849,
      "wobble": null,
      "delivery": "snappy"
     },
     {
-     "onset": 86.355,
-     "end": 86.646,
-     "peak": 0.564,
-     "attack": 0.469,
+     "onset": 87.278,
+     "end": 87.538,
+     "peak": 0.628,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 86.646,
-     "end": 86.947,
-     "peak": 0.426,
-     "attack": 0.535,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 87.057,
-     "end": 87.728,
-     "peak": 0.718,
-     "attack": 1.849,
+     "onset": 87.538,
+     "end": 87.899,
+     "peak": 0.421,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
@@ -1271,9 +1291,17 @@
     },
     {
      "onset": 89.142,
-     "end": 89.713,
+     "end": 89.393,
      "peak": 0.703,
      "attack": 1.965,
+     "wobble": null,
+     "delivery": "snappy"
+    },
+    {
+     "onset": 89.393,
+     "end": 89.753,
+     "peak": 0.609,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
@@ -1287,27 +1315,14 @@
     },
     {
      "onset": 90.214,
-     "end": 90.575,
-     "peak": 0.39,
-     "attack": 0.528,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 90.575,
      "end": 91.036,
      "peak": 0.569,
-     "attack": 1.089,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 91.076,
-     "end": 91.236,
-     "peak": 0.137,
-     "attack": 0.562,
-     "wobble": null,
-     "delivery": "whisper"
+     "attack": 0.528,
+     "wobble": {
+      "hz": 5.16,
+      "depth": 0.269
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 91.236,
@@ -1319,27 +1334,27 @@
     },
     {
      "onset": 92.559,
-     "end": 93.191,
+     "end": 92.825,
      "peak": 0.561,
-     "attack": 2.377,
+     "attack": 2.368,
+     "wobble": null,
+     "delivery": "snappy"
+    },
+    {
+     "onset": 92.825,
+     "end": 93.191,
+     "peak": 0.536,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 93.371,
-     "end": 93.752,
+     "end": 94.083,
      "peak": 0.745,
      "attack": 1.975,
      "wobble": null,
      "delivery": "yell"
-    },
-    {
-     "onset": 93.752,
-     "end": 94.263,
-     "peak": 0.278,
-     "attack": 0.526,
-     "wobble": null,
-     "delivery": "whisper"
     }
    ]
   },
@@ -1350,15 +1365,23 @@
      "onset": 94.534,
      "end": 94.614,
      "peak": 0.12,
-     "attack": 1.372,
+     "attack": 0.885,
      "wobble": null,
      "delivery": "whisper"
     },
     {
      "onset": 94.634,
-     "end": 95.195,
+     "end": 94.965,
      "peak": 0.706,
      "attack": 2.286,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 94.965,
+     "end": 95.266,
+     "peak": 0.524,
+     "attack": 0.41,
      "wobble": null,
      "delivery": "normal"
     },
@@ -1382,57 +1405,44 @@
      "onset": 97.34,
      "end": 97.591,
      "peak": 0.245,
-     "attack": 0.575,
+     "attack": 0.427,
      "wobble": null,
      "delivery": "whisper"
     },
     {
      "onset": 97.591,
-     "end": 98.192,
+     "end": 97.852,
      "peak": 0.784,
      "attack": 1.796,
      "wobble": null,
      "delivery": "yell"
     },
     {
+     "onset": 97.852,
+     "end": 98.202,
+     "peak": 0.733,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
      "onset": 98.353,
-     "end": 98.713,
+     "end": 99.175,
      "peak": 0.688,
      "attack": 1.699,
-     "wobble": null,
-     "delivery": "normal"
+     "wobble": {
+      "hz": 7.31,
+      "depth": 0.25
+     },
+     "delivery": "vibrato"
     },
     {
-     "onset": 98.713,
-     "end": 98.824,
-     "peak": 0.633,
-     "attack": 0.671,
+     "onset": 99.175,
+     "end": 99.495,
+     "peak": 0.455,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 98.824,
-     "end": 98.994,
-     "peak": 0.541,
-     "attack": 0.518,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 98.994,
-     "end": 99.475,
-     "peak": 0.563,
-     "attack": 0.546,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 99.635,
-     "end": 99.726,
-     "peak": 0.18,
-     "attack": 0.541,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 99.726,
@@ -1444,11 +1454,19 @@
     },
     {
      "onset": 100.978,
-     "end": 101.67,
+     "end": 101.59,
      "peak": 0.549,
      "attack": 2.16,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 101.59,
+     "end": 101.8,
+     "peak": 0.126,
+     "attack": 0.771,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 101.8,
@@ -1465,19 +1483,19 @@
    "tokens": [
     {
      "onset": 103.133,
-     "end": 103.334,
-     "peak": 0.38,
+     "end": 103.755,
+     "peak": 0.466,
      "attack": 2.188,
      "wobble": null,
-     "delivery": "whisper"
+     "delivery": "normal"
     },
     {
-     "onset": 103.334,
-     "end": 103.865,
-     "peak": 0.466,
-     "attack": 0.601,
+     "onset": 103.755,
+     "end": 103.985,
+     "peak": 0.174,
+     "attack": 1.35,
      "wobble": null,
-     "delivery": "normal"
+     "delivery": "whisper"
     },
     {
      "onset": 103.985,
@@ -1489,89 +1507,89 @@
     },
     {
      "onset": 105.208,
-     "end": 105.609,
+     "end": 105.809,
      "peak": 0.709,
-     "attack": 2.297,
+     "attack": 2.193,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 105.609,
-     "end": 105.91,
-     "peak": 0.387,
-     "attack": 0.44,
+     "onset": 105.829,
+     "end": 105.95,
+     "peak": 0.08,
+     "attack": 1.129,
      "wobble": null,
      "delivery": "whisper"
     },
     {
      "onset": 106.05,
-     "end": 106.671,
+     "end": 106.571,
      "peak": 0.753,
      "attack": 2.481,
      "wobble": null,
      "delivery": "yell"
     },
     {
+     "onset": 106.571,
+     "end": 106.842,
+     "peak": 0.219,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 106.842,
-     "end": 107.453,
+     "end": 107.098,
      "peak": 0.716,
-     "attack": 1.094,
+     "attack": 0.977,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 107.453,
+     "onset": 107.098,
      "end": 107.844,
      "peak": 0.452,
-     "attack": 0.527,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 108.135,
-     "end": 108.516,
+     "end": 108.766,
      "peak": 0.708,
      "attack": 2.118,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 108.516,
-     "end": 108.616,
-     "peak": 0.409,
-     "attack": 0.404,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 108.616,
-     "end": 108.816,
-     "peak": 0.447,
-     "attack": 0.843,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 108.816,
-     "end": 108.967,
-     "peak": 0.162,
-     "attack": 0.405,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 109.498,
-     "end": 110.049,
+     "end": 109.999,
      "peak": 0.686,
      "attack": 2.685,
      "wobble": null,
      "delivery": "normal"
     },
     {
+     "onset": 109.999,
+     "end": 110.189,
+     "peak": 0.164,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 110.3,
-     "end": 110.801,
+     "end": 110.53,
      "peak": 0.654,
      "attack": 1.969,
+     "wobble": null,
+     "delivery": "snappy"
+    },
+    {
+     "onset": 110.53,
+     "end": 110.821,
+     "peak": 0.533,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     }
@@ -1584,7 +1602,7 @@
      "onset": 111.312,
      "end": 111.572,
      "peak": 0.291,
-     "attack": 0.982,
+     "attack": 0.54,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -1608,7 +1626,7 @@
      "onset": 112.174,
      "end": 112.404,
      "peak": 0.194,
-     "attack": 0.736,
+     "attack": 0.408,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -1619,14 +1637,6 @@
      "attack": 1.477,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 113.507,
-     "end": 113.677,
-     "peak": 0.18,
-     "attack": 0.72,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 113.677,
@@ -1654,19 +1664,30 @@
     },
     {
      "onset": 115.341,
-     "end": 115.742,
+     "end": 115.557,
      "peak": 0.731,
      "attack": 1.451,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 115.742,
-     "end": 116.534,
+     "onset": 115.557,
+     "end": 116.363,
      "peak": 0.662,
-     "attack": 0.622,
+     "attack": 0.0,
+     "wobble": {
+      "hz": 5.36,
+      "depth": 0.234
+     },
+     "delivery": "vibrato"
+    },
+    {
+     "onset": 116.363,
+     "end": 116.624,
+     "peak": 0.34,
+     "attack": 0.37,
      "wobble": null,
-     "delivery": "normal"
+     "delivery": "whisper"
     },
     {
      "onset": 116.624,
@@ -1701,25 +1722,25 @@
      "onset": 120.032,
      "end": 120.372,
      "peak": 0.608,
-     "attack": 1.866,
+     "attack": 1.244,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 120.573,
-     "end": 120.843,
-     "peak": 0.215,
-     "attack": 1.042,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 121.124,
-     "end": 121.565,
+     "end": 121.375,
      "peak": 0.777,
      "attack": 2.843,
      "wobble": null,
      "delivery": "yell"
+    },
+    {
+     "onset": 121.375,
+     "end": 121.685,
+     "peak": 0.387,
+     "attack": 0.567,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 122.166,
@@ -1776,19 +1797,11 @@
     },
     {
      "onset": 124.842,
-     "end": 124.973,
+     "end": 125.133,
      "peak": 0.685,
      "attack": 1.815,
      "wobble": null,
      "delivery": "snappy"
-    },
-    {
-     "onset": 124.973,
-     "end": 125.293,
-     "peak": 0.361,
-     "attack": 0.621,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 125.404,
@@ -1811,11 +1824,19 @@
     },
     {
      "onset": 126.647,
-     "end": 127.017,
+     "end": 126.887,
      "peak": 0.57,
      "attack": 0.774,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 126.887,
+     "end": 127.158,
+     "peak": 0.256,
+     "attack": 0.345,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 127.188,
@@ -1829,7 +1850,7 @@
      "onset": 127.458,
      "end": 128.03,
      "peak": 0.757,
-     "attack": 1.47,
+     "attack": 1.096,
      "wobble": null,
      "delivery": "yell"
     }
@@ -1842,7 +1863,7 @@
      "onset": 128.28,
      "end": 128.441,
      "peak": 0.156,
-     "attack": 0.73,
+     "attack": 0.398,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -1855,18 +1876,10 @@
      "delivery": "snappy"
     },
     {
-     "onset": 129.142,
-     "end": 129.222,
-     "peak": 0.148,
-     "attack": 1.28,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 129.503,
      "end": 130.124,
      "peak": 0.614,
-     "attack": 1.541,
+     "attack": 0.769,
      "wobble": null,
      "delivery": "normal"
     },
@@ -1888,14 +1901,19 @@
     },
     {
      "onset": 131.407,
+     "end": 131.708,
+     "peak": 0.635,
+     "attack": 1.836,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 131.708,
      "end": 132.139,
      "peak": 0.714,
-     "attack": 1.836,
-     "wobble": {
-      "hz": 5.07,
-      "depth": 0.295
-     },
-     "delivery": "vibrato"
+     "attack": 1.192,
+     "wobble": null,
+     "delivery": "normal"
     }
    ]
   },
@@ -1914,20 +1932,28 @@
      "delivery": "vibrato"
     },
     {
-     "onset": 133.382,
-     "end": 133.562,
-     "peak": 0.115,
-     "attack": 0.523,
+     "onset": 132.44,
+     "end": 132.717,
+     "peak": 0.744,
+     "attack": 1.765,
      "wobble": null,
-     "delivery": "whisper"
+     "delivery": "yell"
     },
     {
-     "onset": 133.702,
-     "end": 133.803,
-     "peak": 0.22,
-     "attack": 1.603,
+     "onset": 132.717,
+     "end": 132.994,
+     "peak": 0.589,
+     "attack": 0.0,
      "wobble": null,
-     "delivery": "whisper"
+     "delivery": "normal"
+    },
+    {
+     "onset": 132.994,
+     "end": 133.272,
+     "peak": 0.72,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
     },
     {
      "onset": 133.803,
@@ -1957,7 +1983,7 @@
      "onset": 135.396,
      "end": 135.647,
      "peak": 0.328,
-     "attack": 0.468,
+     "attack": 0.391,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -1971,17 +1997,9 @@
     },
     {
      "onset": 135.938,
-     "end": 136.188,
-     "peak": 0.59,
-     "attack": 0.669,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 136.188,
      "end": 136.449,
      "peak": 0.604,
-     "attack": 0.406,
+     "attack": 0.669,
      "wobble": null,
      "delivery": "normal"
     }
@@ -1991,18 +2009,18 @@
    "index": 22,
    "tokens": [
     {
+     "onset": 136.689,
+     "end": 136.82,
+     "peak": 0.104,
+     "attack": 0.301,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 136.95,
      "end": 137.822,
      "peak": 0.721,
      "attack": 2.129,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 139.075,
-     "end": 139.456,
-     "peak": 0.461,
-     "attack": 2.138,
      "wobble": null,
      "delivery": "normal"
     },
@@ -2037,17 +2055,9 @@
     },
     {
      "onset": 142.232,
-     "end": 142.412,
+     "end": 142.563,
      "peak": 0.699,
      "attack": 2.777,
-     "wobble": null,
-     "delivery": "snappy"
-    },
-    {
-     "onset": 142.412,
-     "end": 142.633,
-     "peak": 0.409,
-     "attack": 0.613,
      "wobble": null,
      "delivery": "normal"
     },
@@ -2061,11 +2071,19 @@
     },
     {
      "onset": 143.635,
-     "end": 144.076,
+     "end": 143.845,
      "peak": 0.611,
      "attack": 1.214,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 143.845,
+     "end": 144.076,
+     "peak": 0.347,
+     "attack": 0.427,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 144.076,
@@ -2129,7 +2147,7 @@
      "onset": 149.438,
      "end": 149.578,
      "peak": 0.128,
-     "attack": 0.974,
+     "attack": 0.56,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -2158,12 +2176,15 @@
      "delivery": "snappy"
     },
     {
-     "onset": 152.776,
+     "onset": 152.315,
      "end": 153.287,
      "peak": 0.745,
-     "attack": 1.546,
-     "wobble": null,
-     "delivery": "yell"
+     "attack": 1.18,
+     "wobble": {
+      "hz": 4.68,
+      "depth": 0.399
+     },
+     "delivery": "vibrato"
     }
    ]
   },
@@ -2182,7 +2203,7 @@
      "onset": 154.91,
      "end": 155.301,
      "peak": 0.688,
-     "attack": 2.237,
+     "attack": 2.049,
      "wobble": null,
      "delivery": "normal"
     },
@@ -2190,7 +2211,7 @@
      "onset": 155.963,
      "end": 156.354,
      "peak": 0.445,
-     "attack": 2.184,
+     "attack": 2.165,
      "wobble": null,
      "delivery": "normal"
     },
@@ -2246,51 +2267,35 @@
     },
     {
      "onset": 162.057,
-     "end": 162.949,
+     "end": 162.338,
      "peak": 0.815,
      "attack": 1.162,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 163.059,
-     "end": 163.309,
-     "peak": 0.305,
-     "attack": 0.802,
+     "onset": 162.338,
+     "end": 162.949,
+     "peak": 0.721,
+     "attack": 0.0,
      "wobble": null,
-     "delivery": "whisper"
+     "delivery": "normal"
     },
     {
      "onset": 163.309,
-     "end": 163.48,
+     "end": 163.63,
      "peak": 0.719,
      "attack": 1.555,
-     "wobble": null,
-     "delivery": "snappy"
-    },
-    {
-     "onset": 163.48,
-     "end": 163.63,
-     "peak": 0.516,
-     "attack": 0.421,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 163.63,
-     "end": 163.841,
+     "end": 164.061,
      "peak": 0.559,
      "attack": 0.565,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 163.841,
-     "end": 164.131,
-     "peak": 0.249,
-     "attack": 0.43,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 164.131,
@@ -2302,27 +2307,35 @@
     },
     {
      "onset": 164.943,
-     "end": 165.104,
+     "end": 165.254,
      "peak": 0.694,
      "attack": 1.337,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 165.104,
-     "end": 165.254,
-     "peak": 0.601,
-     "attack": 0.608,
+     "onset": 165.254,
+     "end": 165.504,
+     "peak": 0.555,
+     "attack": 0.553,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 165.254,
-     "end": 165.986,
+     "onset": 165.504,
+     "end": 165.815,
      "peak": 0.566,
-     "attack": 0.553,
+     "attack": 1.952,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 165.815,
+     "end": 166.126,
+     "peak": 0.277,
+     "attack": 0.275,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 166.276,
@@ -2334,14 +2347,19 @@
     },
     {
      "onset": 167.589,
-     "end": 168.15,
+     "end": 167.89,
      "peak": 0.306,
-     "attack": 2.009,
-     "wobble": {
-      "hz": 7.02,
-      "depth": 0.285
-     },
-     "delivery": "vibrato"
+     "attack": 1.177,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
+     "onset": 167.89,
+     "end": 168.231,
+     "peak": 0.253,
+     "attack": 0.198,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 168.421,
@@ -2357,28 +2375,31 @@
    "index": 29,
    "tokens": [
     {
+     "onset": 169.303,
+     "end": 169.403,
+     "peak": 0.043,
+     "attack": 0.921,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 169.403,
      "end": 169.634,
      "peak": 0.119,
-     "attack": 0.842,
+     "attack": 0.395,
      "wobble": null,
      "delivery": "whisper"
     },
     {
      "onset": 169.714,
-     "end": 170.075,
+     "end": 170.436,
      "peak": 0.652,
      "attack": 2.688,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 170.075,
-     "end": 170.436,
-     "peak": 0.629,
-     "attack": 0.477,
-     "wobble": null,
-     "delivery": "normal"
+     "wobble": {
+      "hz": 6.14,
+      "depth": 0.232
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 170.556,
@@ -2389,23 +2410,20 @@
      "delivery": "yell"
     },
     {
-     "onset": 171.478,
-     "end": 171.668,
-     "peak": 0.299,
-     "attack": 1.281,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 171.819,
-     "end": 172.5,
+     "end": 172.41,
      "peak": 0.546,
      "attack": 2.067,
-     "wobble": {
-      "hz": 4.77,
-      "depth": 0.209
-     },
-     "delivery": "vibrato"
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 172.41,
+     "end": 172.631,
+     "peak": 0.281,
+     "attack": 1.797,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 172.631,
@@ -2440,20 +2458,20 @@
      "delivery": "normal"
     },
     {
+     "onset": 174.515,
+     "end": 174.665,
+     "peak": 0.089,
+     "attack": 0.665,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 174.735,
-     "end": 175.116,
+     "end": 175.337,
      "peak": 0.691,
      "attack": 1.985,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 175.116,
-     "end": 175.437,
-     "peak": 0.395,
-     "attack": 0.527,
-     "wobble": null,
-     "delivery": "whisper"
     },
     {
      "onset": 176.068,
@@ -2496,7 +2514,7 @@
      "onset": 178.754,
      "end": 179.015,
      "peak": 0.194,
-     "attack": 1.016,
+     "attack": 0.602,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -2509,28 +2527,36 @@
      "delivery": "normal"
     },
     {
-     "onset": 179.616,
-     "end": 179.787,
-     "peak": 0.218,
-     "attack": 0.607,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 180.278,
-     "end": 180.939,
+     "end": 180.859,
      "peak": 0.693,
      "attack": 2.843,
      "wobble": null,
      "delivery": "normal"
     },
     {
+     "onset": 180.859,
+     "end": 181.09,
+     "peak": 0.157,
+     "attack": 0.841,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 181.09,
-     "end": 181.751,
+     "end": 181.661,
      "peak": 0.71,
      "attack": 1.731,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 181.661,
+     "end": 181.871,
+     "peak": 0.292,
+     "attack": 0.749,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 181.871,
@@ -2542,51 +2568,46 @@
     },
     {
      "onset": 182.202,
-     "end": 182.302,
-     "peak": 0.729,
-     "attack": 0.913,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 182.302,
-     "end": 182.854,
+     "end": 182.433,
      "peak": 0.752,
-     "attack": 0.513,
+     "attack": 0.913,
      "wobble": null,
      "delivery": "yell"
     },
     {
+     "onset": 182.433,
+     "end": 182.854,
+     "peak": 0.704,
+     "attack": 0.73,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
      "onset": 182.904,
-     "end": 183.084,
-     "peak": 0.195,
-     "attack": 0.737,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 183.134,
-     "end": 183.595,
+     "end": 183.826,
      "peak": 0.7,
-     "attack": 1.286,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 183.595,
-     "end": 183.916,
-     "peak": 0.468,
-     "attack": 0.599,
-     "wobble": null,
-     "delivery": "normal"
+     "attack": 0.487,
+     "wobble": {
+      "hz": 4.77,
+      "depth": 0.327
+     },
+     "delivery": "vibrato"
     },
     {
      "onset": 184.527,
-     "end": 185.199,
+     "end": 185.079,
      "peak": 0.444,
      "attack": 2.547,
      "wobble": null,
      "delivery": "normal"
+    },
+    {
+     "onset": 185.079,
+     "end": 185.269,
+     "peak": 0.139,
+     "attack": 1.351,
+     "wobble": null,
+     "delivery": "whisper"
     },
     {
      "onset": 185.309,
@@ -2611,43 +2632,43 @@
     },
     {
      "onset": 186.462,
-     "end": 186.793,
+     "end": 186.652,
      "peak": 0.714,
      "attack": 0.905,
      "wobble": null,
      "delivery": "normal"
     },
     {
+     "onset": 186.652,
+     "end": 186.793,
+     "peak": 0.445,
+     "attack": 0.606,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
      "onset": 186.793,
-     "end": 187.244,
+     "end": 187.284,
      "peak": 0.601,
      "attack": 0.742,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 187.244,
-     "end": 187.434,
-     "peak": 0.145,
-     "attack": 0.408,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 187.434,
-     "end": 188.065,
-     "peak": 0.589,
+     "end": 187.705,
+     "peak": 0.587,
      "attack": 1.33,
      "wobble": null,
      "delivery": "normal"
     },
     {
-     "onset": 188.336,
-     "end": 188.517,
-     "peak": 0.142,
-     "attack": 0.699,
+     "onset": 187.705,
+     "end": 188.065,
+     "peak": 0.589,
+     "attack": 0.0,
      "wobble": null,
-     "delivery": "whisper"
+     "delivery": "normal"
     },
     {
      "onset": 188.657,
@@ -2659,35 +2680,43 @@
     },
     {
      "onset": 188.757,
-     "end": 189.449,
+     "end": 189.318,
      "peak": 0.684,
      "attack": 0.525,
      "wobble": null,
      "delivery": "normal"
     },
     {
+     "onset": 189.318,
+     "end": 189.549,
+     "peak": 0.173,
+     "attack": 0.553,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
      "onset": 189.549,
-     "end": 190.15,
+     "end": 189.82,
      "peak": 0.699,
      "attack": 1.692,
+     "wobble": null,
+     "delivery": "snappy"
+    },
+    {
+     "onset": 189.82,
+     "end": 190.17,
+     "peak": 0.581,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "normal"
     },
     {
      "onset": 190.311,
-     "end": 190.471,
+     "end": 190.631,
      "peak": 0.781,
      "attack": 2.062,
      "wobble": null,
      "delivery": "yell"
-    },
-    {
-     "onset": 190.471,
-     "end": 190.631,
-     "peak": 0.504,
-     "attack": 0.0,
-     "wobble": null,
-     "delivery": "normal"
     },
     {
      "onset": 190.631,
@@ -2699,52 +2728,52 @@
     },
     {
      "onset": 190.862,
-     "end": 191.393,
+     "end": 191.138,
      "peak": 0.635,
      "attack": 0.403,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 191.138,
+     "end": 191.403,
+     "peak": 0.345,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
+     "onset": 191.403,
+     "end": 191.624,
+     "peak": 0.085,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
+    },
+    {
+     "onset": 191.624,
+     "end": 192.315,
+     "peak": 0.449,
+     "attack": 1.395,
      "wobble": {
-      "hz": 6.72,
+      "hz": 7.89,
       "depth": 0.203
      },
      "delivery": "vibrato"
     },
     {
-     "onset": 191.624,
-     "end": 191.804,
-     "peak": 0.375,
-     "attack": 1.395,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 191.804,
-     "end": 192.075,
-     "peak": 0.449,
-     "attack": 0.421,
-     "wobble": null,
-     "delivery": "normal"
-    },
-    {
-     "onset": 192.075,
-     "end": 192.325,
-     "peak": 0.354,
-     "attack": 0.473,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
      "onset": 192.906,
-     "end": 193.408,
+     "end": 193.248,
      "peak": 0.757,
-     "attack": 2.254,
+     "attack": 2.244,
      "wobble": null,
      "delivery": "yell"
     },
     {
-     "onset": 193.408,
-     "end": 193.758,
-     "peak": 0.25,
-     "attack": 0.543,
+     "onset": 193.248,
+     "end": 193.708,
+     "peak": 0.379,
+     "attack": 0.0,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -2758,19 +2787,11 @@
     },
     {
      "onset": 194.019,
-     "end": 194.48,
+     "end": 194.65,
      "peak": 0.705,
      "attack": 0.46,
      "wobble": null,
      "delivery": "normal"
-    },
-    {
-     "onset": 194.48,
-     "end": 194.731,
-     "peak": 0.392,
-     "attack": 0.589,
-     "wobble": null,
-     "delivery": "whisper"
     }
    ]
   },
@@ -2781,7 +2802,7 @@
      "onset": 194.841,
      "end": 194.971,
      "peak": 0.139,
-     "attack": 1.02,
+     "attack": 0.646,
      "wobble": null,
      "delivery": "whisper"
     },
@@ -2829,7 +2850,7 @@
      "onset": 200.373,
      "end": 200.824,
      "peak": 0.833,
-     "attack": 1.668,
+     "attack": 1.084,
      "wobble": null,
      "delivery": "yell"
     },
@@ -2885,7 +2906,7 @@
      "onset": 206.758,
      "end": 207.068,
      "peak": 0.759,
-     "attack": 2.124,
+     "attack": 1.516,
      "wobble": null,
      "delivery": "yell"
     }
@@ -2896,35 +2917,35 @@
    "tokens": [
     {
      "onset": 207.59,
-     "end": 207.71,
-     "peak": 0.123,
-     "attack": 1.663,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 207.71,
-     "end": 207.82,
-     "peak": 0.207,
-     "attack": 0.569,
-     "wobble": null,
-     "delivery": "whisper"
-    },
-    {
-     "onset": 207.82,
-     "end": 207.95,
+     "end": 207.923,
      "peak": 0.71,
-     "attack": 1.596,
+     "attack": 1.176,
      "wobble": null,
-     "delivery": "snappy"
+     "delivery": "normal"
     },
     {
-     "onset": 207.95,
-     "end": 208.502,
+     "onset": 207.923,
+     "end": 208.256,
      "peak": 0.805,
      "attack": 0.503,
      "wobble": null,
      "delivery": "yell"
+    },
+    {
+     "onset": 208.256,
+     "end": 208.59,
+     "peak": 0.405,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "normal"
+    },
+    {
+     "onset": 208.59,
+     "end": 208.712,
+     "peak": 0.084,
+     "attack": 0.0,
+     "wobble": null,
+     "delivery": "whisper"
     }
    ]
   }

@@ -4,8 +4,14 @@ import pytest
 from vocal_analysis import (
     attack_candidates,
     find_anchors,
-    align_tokens,
-    spread_shared,
+    parse_tokens,
+    beat_grid,
+    estimate_grid_offset,
+    align_tokens_grid,
+    place_parallel,
+    hiband_attacks,
+    bump_candidates,
+    rms_envelope,
     token_ends,
     measure_wobble,
     classify_token,
@@ -57,43 +63,6 @@ def test_attack_candidates_ignore_slow_swells_and_noise():
 def test_find_anchors_first_attack_at_or_after_line_time_minus_margin():
     cands = np.array([1.84, 2.5, 136.69, 136.95])
     assert find_anchors([0.0, 136.7], cands) == [1.84, 136.69]
-
-
-# ---------- alignment ----------
-
-def test_align_tokens_skips_weak_spurious_candidates():
-    cands = np.array([0.5, 1.0, 1.5, 1.8, 3.0, 3.5])
-    strengths = np.array([2, 2, 2, 0.3, 2, 2])
-    onsets = align_tokens([3, 2], [0.5, 3.0], cands, strengths)
-    assert onsets == [[0.5, 1.0, 1.5], [3.0, 3.5]]
-
-
-def test_align_tokens_keeps_the_strongest_attacks_when_there_are_too_many():
-    cands = np.array([0.5, 1.0, 1.2, 1.5, 3.0])
-    strengths = np.array([2, 2, 0.6, 2, 2])
-    onsets = align_tokens([3, 1], [0.5, 3.0], cands, strengths)
-    assert onsets[0] == [0.5, 1.0, 1.5]
-
-
-def test_align_tokens_shares_an_attack_when_a_line_has_too_few():
-    cands = np.array([0.5, 1.5, 3.0])
-    strengths = np.array([2, 2, 2])
-    onsets = align_tokens([3, 1], [0.5, 3.0], cands, strengths)
-    assert len(onsets[0]) == 3
-    assert len(set(onsets[0])) == 2  # one attack is shared by two tokens
-
-
-def test_align_tokens_never_crosses_the_next_line_anchor():
-    cands = np.array([0.5, 1.0, 3.0, 3.5])
-    strengths = np.array([2, 2, 2, 2])
-    onsets = align_tokens([2, 2], [0.5, 3.0], cands, strengths)
-    assert max(onsets[0]) < 3.0 and min(onsets[1]) >= 3.0
-
-
-def test_spread_shared_distributes_tokens_sharing_an_attack():
-    assert spread_shared([0.5, 0.5, 0.5, 2.0], limit=3.0) == pytest.approx([0.5, 1.0, 1.5, 2.0])
-    assert spread_shared([2.0, 2.0], limit=3.0) == pytest.approx([2.0, 2.5])
-    assert spread_shared([1.0, 2.0], limit=3.0) == [1.0, 2.0]
 
 
 # ---------- token ends ----------
@@ -157,21 +126,238 @@ def test_classify_token_ignores_wobble_outside_the_vibrato_band_or_when_short():
     assert classify_token(**{**base, 'dur': 0.3}) == 'normal'
 
 
+# ---------- tokens ----------
+
+def test_parse_tokens_marks_parenthesised_words_as_a_parallel_voice():
+    tokens = parse_tokens('Git (pue la merde), Good')
+    assert [t for t, _ in tokens] == ['Git', '(pue', 'la', 'merde),', 'Good']
+    assert [p for _, p in tokens] == [False, True, True, True, False]
+
+
+def test_parse_tokens_splits_hyphenated_syllables():
+    assert parse_tokens('Git-a-Git') == [('Git', False), ('a', False), ('Git', False)]
+
+
+# ---------- beat grid ----------
+
+def test_beat_grid_has_four_slots_per_beat_with_priors():
+    times, prior = beat_grid(np.array([0.0, 0.5, 1.0]))
+    assert times[:8] == pytest.approx([0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875])
+    assert prior[0] < prior[2] < prior[1]  # on the beat < eighth note < sixteenth
+
+
+def test_estimate_grid_offset_finds_a_constant_lag():
+    beats = np.arange(0, 20, 0.5)
+    attacks = np.concatenate([beats[:30] + 0.02, beats[:30] + 0.25 + 0.02])
+    assert estimate_grid_offset(attacks, beats) == pytest.approx(0.02, abs=0.005)
+
+
+# ---------- grid alignment ----------
+
+GRID = beat_grid(np.arange(0, 6, 0.5))
+
+
+def test_align_grid_puts_soft_syllables_on_their_grid_slot():
+    # the 4th syllable (1.25 s) has no attack at all: it must still get its slot
+    times = np.array([0.5, 0.75, 1.0, 1.5])
+    strengths = np.array([2.0, 2.0, 2.0, 2.0])
+    onsets = align_tokens_grid([5], [0.5], times, strengths, *GRID)
+    assert onsets == [pytest.approx([0.5, 0.75, 1.0, 1.25, 1.5])]
+
+
+def test_align_grid_uses_the_real_attack_time_when_there_is_one():
+    times = np.array([0.52, 0.75])
+    onsets = align_tokens_grid([2], [0.52], times, np.array([2.0, 2.0]), *GRID)
+    assert onsets[0] == pytest.approx([0.52, 0.75])
+
+
+def test_align_grid_keeps_lines_apart_and_in_order():
+    times = np.array([0.5, 0.75, 3.0, 3.25])
+    onsets = align_tokens_grid([2, 2], [0.5, 3.0], times, np.array([2.0] * 4), *GRID)
+    assert onsets[0] == pytest.approx([0.5, 0.75])
+    assert onsets[1] == pytest.approx([3.0, 3.25])
+
+
+def test_align_grid_prefers_strong_attacks_over_weak_candidates():
+    times = np.array([0.5, 0.75, 1.0])
+    strengths = np.array([2.0, 0.3, 2.0])
+    onsets = align_tokens_grid([2], [0.5], times, strengths, *GRID)
+    assert onsets[0] == pytest.approx([0.5, 1.0])
+
+
+def test_align_grid_survives_a_line_with_more_tokens_than_slots():
+    times = np.array([0.5])
+    onsets = align_tokens_grid([6], [0.5], times, np.array([2.0]), *GRID)
+    assert len(onsets[0]) == 6
+    assert onsets[0] == sorted(onsets[0])
+
+
+# ---------- parallel voice ----------
+
+def test_place_parallel_spreads_the_parenthesised_words_over_the_host_word():
+    tokens = parse_tokens('Git (pue la merde)')
+    placed = place_parallel(tokens, main_onsets=[10.0], main_ends=[11.5])
+    onsets = [t['onset'] for t in placed]
+    ends = [t['end'] for t in placed]
+    assert onsets[0] == 10.0  # the host word starts together with the layered voice
+    assert onsets[1] == pytest.approx(10.0)
+    assert onsets[2] == pytest.approx(10.5)
+    assert onsets[3] == pytest.approx(11.0)
+    assert ends[3] == pytest.approx(11.5)
+
+
+def test_place_parallel_uses_a_minimum_span_for_short_host_words():
+    tokens = parse_tokens('Git (pue la merde)')
+    placed = place_parallel(tokens, main_onsets=[10.0], main_ends=[10.2])
+    assert placed[3]['end'] - placed[1]['onset'] == pytest.approx(0.45)
+
+
+# ---------- extra attack sources (need audio) ----------
+
+def _tone(seconds, sr=22050, hz=150):
+    t = np.arange(int(seconds * sr)) / sr
+    return t, 0.3 * np.sin(2 * np.pi * hz * t)
+
+
+def test_hiband_attacks_find_consonant_bursts_inside_a_steady_vowel():
+    sr = 22050
+    t, y = _tone(3, sr)
+    rng = np.random.default_rng(0)
+    for t0 in (1.0, 2.0):
+        i = int(t0 * sr)
+        noise = rng.standard_normal(int(0.05 * sr))
+        spectrum = np.fft.rfft(noise)
+        freqs = np.fft.rfftfreq(len(noise), 1 / sr)
+        spectrum[(freqs < 2000) | (freqs > 6000)] = 0
+        y[i : i + len(noise)] += 0.4 * np.fft.irfft(spectrum, n=len(noise)) * 20
+    times, strengths = hiband_attacks(y, sr, 221 / sr)
+    assert len(times) == 2
+    assert abs(times[0] - 1.0) < 0.05 and abs(times[1] - 2.0) < 0.05
+
+
+def test_bump_candidates_find_soft_vowel_bumps():
+    sr = 22050
+    t, tone = _tone(3, sr, hz=300)
+    envelope = 0.15 + sum(0.35 * np.exp(-((t - c) ** 2) / (2 * 0.04**2)) for c in (0.5, 1.0, 1.5))
+    times, strengths = bump_candidates(tone * envelope, sr, 221 / sr)
+    assert len(times) == 3
+    assert all(abs(f - e) < 0.05 for f, e in zip(times, (0.5, 1.0, 1.5)))
+    assert all(0 < s <= 0.9 for s in strengths)
+
+
 # ---------- end to end on a synthetic envelope ----------
 
 def test_analyze_envelope_end_to_end():
-    env = silence(6)
+    env = silence(8)
     add_burst(env, 0.5, 0.8)
-    add_burst(env, 1.2, 0.3)
-    add_burst(env, 3.2, 0.6)
-    lines = [{'time': 0.0, 'text': 'Git Good'}, {'time': 3.0, 'text': 'Good'}]
-    timing = analyze_envelope(lines, env, DT)
+    add_burst(env, 1.0, 0.3)
+    add_burst(env, 4.5, 0.6)
+    lines = [{'time': 0.0, 'text': 'Git Good'}, {'time': 4.0, 'text': 'Good'}]
+    beats = np.arange(0, 8, 0.5)
+    timing = analyze_envelope(lines, env, DT, beats)
     assert [len(l['tokens']) for l in timing['lines']] == [2, 1]
     tokens = [t for l in timing['lines'] for t in l['tokens']]
-    for token, expected in zip(tokens, (0.5, 1.2, 3.2)):
-        assert abs(token['onset'] - expected) < 0.05
+    for token, expected in zip(tokens, (0.5, 1.0, 4.5)):
+        assert abs(token['onset'] - expected) < 0.06
         assert token['end'] > token['onset']
         assert set(token) >= {'onset', 'end', 'peak', 'attack', 'wobble', 'delivery'}
     assert tokens[0]['delivery'] == 'yell'
     assert tokens[1]['delivery'] == 'whisper'
     assert tokens[0]['onset'] < tokens[1]['onset'] < tokens[2]['onset']
+
+
+def test_analyze_envelope_lists_parallel_words_with_their_host():
+    env = silence(8)
+    add_burst(env, 0.5, 0.7, decay=0.6)
+    add_burst(env, 3.0, 0.7)
+    lines = [{'time': 0.0, 'text': 'Git (pue la merde)'}, {'time': 2.9, 'text': 'Good'}]
+    timing = analyze_envelope(lines, env, DT, np.arange(0, 8, 0.5))
+    tokens = timing['lines'][0]['tokens']
+    assert len(tokens) == 4
+    assert abs(tokens[1]['onset'] - tokens[0]['onset']) < 1e-6
+    assert tokens[1]['onset'] < tokens[2]['onset'] < tokens[3]['onset']
+
+
+def test_track_beats_follows_a_steady_click_track():
+    from vocal_analysis import track_beats
+
+    sr = 22050
+    y = np.zeros(sr * 20)
+    for i in range(40):  # 120 BPM
+        start = int(i * 0.5 * sr)
+        y[start : start + 200] = np.sin(2 * np.pi * 1000 * np.arange(200) / sr) * np.hanning(200)
+    beats = track_beats(y, sr)
+    assert abs(np.median(np.diff(beats)) - 0.5) < 0.02
+
+
+def test_attack_candidates_weigh_re_attacks_inside_a_loud_note_less():
+    env = silence(4)
+    add_burst(env, 0.5, 0.6, decay=5.0)  # loud sustained note
+    env[200:] = np.maximum(env[200:], 0.55)
+    env[200:210] = 0.62  # small re-attack on top of it at 2.0 s
+    _, strengths = attack_candidates(env, DT)
+    assert strengths[0] > 1.0  # the syllable from silence is a strong attack
+    if len(strengths) > 1:
+        assert strengths[1] < 0.5 * strengths[0]
+
+
+def test_merge_candidates_drops_a_duplicate_of_the_same_attack():
+    from vocal_analysis import merge_candidates
+
+    times, strengths = merge_candidates([19.08], [0.8], [19.03, 20.0], [1.9, 1.0])
+    assert list(times) == [19.08, 20.0]
+
+
+def test_drop_redundant_bumps_removes_the_vowel_of_an_already_detected_syllable():
+    from vocal_analysis import drop_redundant_bumps
+
+    times, strengths = drop_redundant_bumps([0.6, 1.0], [0.8, 0.8], attack_times=[0.5, 2.0])
+    assert list(times) == [1.0] and list(strengths) == [0.8]
+
+
+def test_hiband_attacks_ignore_releases_that_no_vowel_follows():
+    sr = 22050
+    t = np.arange(int(4 * sr)) / sr
+    # vowel that starts at 1.0 s and dies away by 2.0 s
+    amplitude = np.where(t < 1.0, 0.0, 0.5 * np.exp(-np.maximum(t - 1.0, 0) / 0.25))
+    y = amplitude * np.sin(2 * np.pi * 150 * t)
+    rng = np.random.default_rng(1)
+    for t0 in (1.0, 1.3):  # a burst at the start of the vowel, and one during its dying tail
+        i = int(t0 * sr)
+        noise = rng.standard_normal(int(0.05 * sr))
+        spectrum = np.fft.rfft(noise)
+        freqs = np.fft.rfftfreq(len(noise), 1 / sr)
+        spectrum[(freqs < 2000) | (freqs > 6000)] = 0
+        y[i : i + len(noise)] += np.fft.irfft(spectrum, n=len(noise)) * 0.4
+    rms, dt = rms_envelope(y, sr)
+    times, _ = hiband_attacks(y, sr, dt, rms=rms)
+    assert any(abs(x - 1.0) < 0.06 for x in times)
+    assert not any(abs(x - 1.3) < 0.06 for x in times)
+
+
+def test_align_grid_uses_a_sixteenth_slot_when_a_strong_attack_is_there():
+    times = np.array([0.5, 0.575, 1.0])
+    onsets = align_tokens_grid([3], [0.5], times, np.array([2.0, 2.0, 2.0]), *GRID)
+    assert onsets[0] == pytest.approx([0.5, 0.575, 1.0])
+
+
+def test_align_grid_last_token_cannot_come_long_before_the_voice_stops():
+    # four words, attacks at 0.5 0.75 1.0 then a late one at 2.5; the voice stops at 3.0
+    times = np.array([0.5, 0.75, 1.0, 2.5])
+    onsets = align_tokens_grid(
+        [4], [0.5], times, np.array([2.0, 2.0, 2.0, 2.0]), *GRID, final_mins=[3.0 - 1.5]
+    )
+    assert onsets[0][-1] == pytest.approx(2.5)
+    compact = align_tokens_grid([3], [0.5], np.array([0.5, 0.75, 1.0]), np.array([2.0] * 3), *GRID, final_mins=[2.0])
+    assert compact[0][-1] >= 2.0 - 0.07
+
+
+def test_line_final_mins_are_derived_from_where_the_voice_stops():
+    from vocal_analysis import line_final_mins
+
+    env = silence(10)
+    add_burst(env, 1.0, 0.6, decay=0.3)  # sound until about 1.6
+    add_burst(env, 6.0, 0.6, decay=1.0)  # sound until about 8.0
+    mins = line_final_mins([1.0, 6.0], env, DT)
+    assert mins[0] == pytest.approx(1.0)  # never before the anchor
+    assert 6.0 <= mins[1] <= 6.8

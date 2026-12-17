@@ -39,7 +39,9 @@ def attack_candidates(rms, dt, lag=3, height=0.4, distance=0.10, min_level=0.08,
     peaks, _ = find_peaks(rise, height=height, distance=max(1, int(distance / dt)))
     keep = [p for p in peaks if abs_rise[p] >= min_rise and rms[p : p + 12].max() >= min_level]
     peaks = np.array(keep, dtype=int)
-    return peaks * dt, rise[peaks]
+    # a re-attack inside an already loud, sustained note (vibrato bump) is weaker evidence than a syllable from near silence
+    weight = np.clip(abs_rise[peaks] / 0.15, 0.35, 1.0)
+    return peaks * dt, rise[peaks] * weight
 
 
 def find_anchors(line_times, cand_times, margin=0.3):
@@ -52,86 +54,166 @@ def find_anchors(line_times, cand_times, margin=0.3):
     return anchors
 
 
-def align_tokens(token_counts, anchors, cand_times, cand_strengths, lam=1.0, share=2.5, mu=10.0, ka=8.0, tail=0.1):
-    """Monotonic alignment of every lyric token on the detected attacks (dynamic programming).
+def parse_tokens(text):
+    """[(token, is_parallel)]. Words in parentheses are a second voice sung over the main one."""
+    tokens, depth = [], 0
+    for word in text.split():
+        if '(' in word:
+            depth = 1
+        for syllable in (s for s in word.split('-') if s):
+            tokens.append((syllable, depth > 0))
+        if ')' in word:
+            depth = 0
+    return tokens
 
-    Rewards using strong attacks, penalises skipping them, forces each line's first token onto
-    its anchor and every token before the next line's anchor. A token may share an attack with the
-    previous one (merged syllables) at a cost. Returns one onset list per line.
+
+GRID_PRIOR = (0.0, 2.0, 0.15, 2.0)  # cost of a slot: on the beat, 16th, 8th, 16th (16ths need strong evidence)
+
+
+def beat_grid(beats):
+    """Sixteenth-note slots between the beats, with a prior favouring beats then eighth notes."""
+    beats = np.asarray(beats, dtype=float)
+    times, priors = [], []
+    for i, beat in enumerate(beats):
+        period = beats[i + 1] - beat if i + 1 < len(beats) else beat - beats[i - 1]
+        for k in range(4):
+            times.append(beat + k * period / 4)
+            priors.append(GRID_PRIOR[k])
+    return np.array(times), np.array(priors)
+
+
+def estimate_grid_offset(attack_times, beats):
+    """How far the singing sits after the beat grid (circular mean on the eighth-note grid)."""
+    beats = np.asarray(beats, dtype=float)
+    attack_times = np.asarray(attack_times, dtype=float)
+    if len(attack_times) < 3 or len(beats) < 2:
+        return 0.0
+    period = float(np.median(np.diff(beats)))
+    angles = []
+    for t in attack_times:
+        i = int(np.searchsorted(beats, t, side='right')) - 1
+        if 0 <= i < len(beats) - 1:
+            phase = (t - beats[i]) / (beats[i + 1] - beats[i])
+            angles.append(2 * np.pi * ((phase * 2) % 1.0))
+    if not angles:
+        return 0.0
+    mean = np.angle(np.mean(np.exp(1j * np.array(angles))))
+    return float(mean / (2 * np.pi) * period / 2)
+
+
+def align_tokens_grid(
+    token_counts, anchors, attack_times, attack_strengths, slot_times, slot_prior,
+    bump_times=None, bump_strengths=None, final_mins=None, lam=0.5, ka=8.0, eps=0.15, empty=0.8, tail=0.1, radius=0.08,
+):
+    """Put every lyric token on a beat-grid slot (dynamic programming, line by line).
+
+    The singer follows the beat, so a slot is rewarded by the audio evidence around it (attacks count
+    fully, soft vowel bumps weakly) but a soft syllable with no evidence still gets its grid slot.
+    Skipping a strong attack costs, so strong attacks are used. The first token of a line sits on its anchor.
+    Returns one list of onsets per line; onsets are the real attack time when there is one, else the slot time.
     """
-    ct = np.asarray(cand_times, dtype=float)
-    cs = np.asarray(cand_strengths, dtype=float)
-    m = len(ct)
-    reward = np.minimum(cs, 2.0) + 0.3
-    cum = np.cumsum(cs)
-    cum_prev = np.concatenate([[0.0], cum[:-1]])
+    attack_times = np.asarray(attack_times, dtype=float)
+    attack_strengths = np.asarray(attack_strengths, dtype=float)
+    bump_times = np.asarray(bump_times if bump_times is not None else [], dtype=float)
+    bump_strengths = np.asarray(bump_strengths if bump_strengths is not None else [], dtype=float)
+    slot_times = np.asarray(slot_times, dtype=float)
+    slot_prior = np.asarray(slot_prior, dtype=float)
 
-    tokens = []  # (line, is_first, lo, hi)
-    for i, n in enumerate(token_counts):
-        lo = anchors[i] - 0.05
-        hi = anchors[i + 1] - tail if i + 1 < len(anchors) else ct[-1] + 1.0
-        for k in range(n):
-            tokens.append((i, k == 0, lo, hi))
-    total = len(tokens)
+    result = []
+    for line, n in enumerate(token_counts):
+        anchor = anchors[line]
+        lo = anchor - 0.07
+        hi = anchors[line + 1] - tail if line + 1 < len(anchors) else max(slot_times[-1], anchor + 1.0)
+        idx = np.where((slot_times >= lo) & (slot_times <= hi))[0]
+        times, prior = slot_times[idx], slot_prior[idx]
+        g = len(times)
+        if g < n:  # not enough room on the grid: spread evenly
+            result.append([float(x) for x in np.linspace(anchor, max(hi, anchor + 0.1 * n), n)])
+            continue
 
-    def cost(k):
-        line, first, lo, hi = tokens[k]
-        c = -reward + mu * (np.maximum(0, lo - ct) + np.maximum(0, ct - hi))
-        if first:
-            c = c + ka * np.abs(ct - anchors[line])
-        return c
+        reward = np.zeros(g)
+        unclaimed = np.zeros(g)
+        found = np.full(g, np.nan)
+        for t, s in zip(attack_times, attack_strengths):
+            j = int(np.argmin(np.abs(times - t)))
+            if abs(times[j] - t) <= radius:
+                value = min(s, 2.0) + 0.3
+                if value > reward[j] or np.isnan(found[j]):
+                    reward[j], found[j] = max(value, reward[j]), t
+                unclaimed[j] = max(unclaimed[j], s)
+        for t, s in zip(bump_times, bump_strengths):
+            j = int(np.argmin(np.abs(times - t)))
+            if abs(times[j] - t) <= radius:
+                reward[j] = max(reward[j], 0.5 * (s + 0.3))
 
-    inf = 1e18
-    dp = np.full((total, m), inf)
-    back = np.zeros((total, m), dtype=np.int32)
-    shared = np.zeros((total, m), dtype=bool)
-    dp[0] = cost(0) + lam * cum_prev
-    for k in range(1, total):
-        prev = dp[k - 1]
-        base = prev - lam * cum
-        run_min = np.full(m, inf)
-        run_arg = np.zeros(m, dtype=np.int32)
-        best, best_arg = inf, 0
-        for j in range(m):
-            run_min[j], run_arg[j] = best, best_arg
-            if base[j] < best:
-                best, best_arg = base[j], j
-        fresh = run_min + lam * cum_prev
-        sharing = prev + share
-        use_share = sharing < fresh
-        dp[k] = np.where(use_share, sharing, fresh) + cost(k)
-        back[k] = np.where(use_share, np.arange(m), run_arg)
-        shared[k] = use_share
+        cum = np.cumsum(unclaimed)
+        cum_prev = np.concatenate([[0.0], cum[:-1]])
+        pos = np.arange(g)
+        inf = 1e18
+        dp = np.full((n, g), inf)
+        back = np.zeros((n, g), dtype=np.int32)
+        local = prior - reward + empty * (reward == 0)  # a slot with no audio evidence at all is a last resort
+        dp[0] = local + ka * np.abs(times - anchor) + lam * cum_prev + eps * pos
+        for k in range(1, n):
+            base = dp[k - 1] - lam * cum - eps * pos
+            run_min = np.full(g, inf)
+            run_arg = np.zeros(g, dtype=np.int32)
+            best, best_arg = inf, 0
+            for j in range(g):
+                run_min[j], run_arg[j] = best, best_arg
+                if base[j] < best:
+                    best, best_arg = base[j], j
+            dp[k] = run_min + lam * cum_prev + eps * (pos - 1) + local
+            back[k] = run_arg
+        # the last word of a line cannot come long before the voice stops
+        final_min = final_mins[line] if final_mins is not None else times[0]
+        too_early = 6.0 * np.maximum(0.0, final_min - times)
+        last = int(np.argmin(dp[n - 1] + lam * (cum[-1] - cum) + too_early))
+        path = [last]
+        for k in range(n - 1, 0, -1):
+            last = int(back[k][last])
+            path.append(last)
+        path.reverse()
 
-    j = int(np.argmin(dp[total - 1] + lam * (cum[-1] - cum)))
-    path = [j]
-    for k in range(total - 1, 0, -1):
-        j = int(back[k][path[-1]])
-        path.append(j)
-    path.reverse()
-
-    onsets, k = [], 0
-    for n in token_counts:
-        onsets.append([float(ct[path[k + i]]) for i in range(n)])
-        k += n
-    return onsets
+        onsets = [float(found[j]) if not np.isnan(found[j]) else float(times[j]) for j in path]
+        onsets[0] = float(anchor)
+        for k in range(1, n):  # strictly increasing
+            onsets[k] = max(onsets[k], onsets[k - 1] + 0.01)
+        result.append(onsets)
+    return result
 
 
-def spread_shared(onsets, limit):
-    """Tokens sharing one attack are spread evenly until the next distinct onset (or `limit`)."""
-    out = list(onsets)
+MIN_PARALLEL_SPAN = 0.45
+
+
+def place_parallel(tokens, main_onsets, main_ends):
+    """Timing of every token of a line. Parenthesised words are sung together with their host word:
+    they are spread over the span of the preceding main word (the next one if the line starts with them)."""
+    placed = [None] * len(tokens)
+    main_index = [i for i, (_, parallel) in enumerate(tokens) if not parallel]
+    for rank, i in enumerate(main_index):
+        placed[i] = {'onset': main_onsets[rank], 'end': main_ends[rank], 'parallel': False}
     i = 0
-    while i < len(onsets):
+    while i < len(tokens):
+        if not tokens[i][1]:
+            i += 1
+            continue
         j = i
-        while j + 1 < len(onsets) and onsets[j + 1] == onsets[i]:
+        while j + 1 < len(tokens) and tokens[j + 1][1]:
             j += 1
-        count = j - i + 1
-        if count > 1:
-            nxt = onsets[j + 1] if j + 1 < len(onsets) else limit
-            for n in range(count):
-                out[i + n] = onsets[i] + n * (nxt - onsets[i]) / count
+        before = [r for r, m in enumerate(main_index) if m < i]
+        host = before[-1] if before else 0
+        onset = main_onsets[host]
+        span = max(main_ends[host] - onset, MIN_PARALLEL_SPAN)
+        size = j - i + 1
+        for n in range(size):
+            placed[i + n] = {
+                'onset': onset + n * span / size,
+                'end': onset + (n + 1) * span / size,
+                'parallel': True,
+            }
         i = j + 1
-    return out
+    return placed
 
 
 def token_ends(onsets, rms, dt, release_ratio=0.15, floor=0.04, min_dur=0.08, max_dur=2.5):
@@ -182,32 +264,84 @@ def classify_token(dur, peak_rel, attack, wobble_depth, wobble_hz):
     return 'normal'
 
 
-def analyze_envelope(lines, rms, dt):
+def drop_redundant_bumps(bump_times, bump_strengths, attack_times, tol=0.12):
+    """A vowel bump right next to an attack is the same syllable, not another one."""
+    attack_times = np.asarray(attack_times, dtype=float)
+    keep = [
+        i for i, t in enumerate(bump_times)
+        if not len(attack_times) or np.min(np.abs(attack_times - t)) >= tol
+    ]
+    return np.asarray(bump_times, dtype=float)[keep], np.asarray(bump_strengths, dtype=float)[keep]
+
+
+def line_final_mins(anchors, rms, dt, next_gap=0.1, held=1.5, level=0.1):
+    """Earliest allowed start of each line's last word: `held` seconds before the voice stops."""
     rms = np.asarray(rms, dtype=float)
-    cand_times, cand_strengths = attack_candidates(rms, dt)
-    anchors = find_anchors([line['time'] for line in lines], cand_times)
-    counts = [len(line['text'].replace('-', ' ').split()) for line in lines]
-    per_line = align_tokens(counts, anchors, cand_times, cand_strengths)
+    mins = []
+    for i, anchor in enumerate(anchors):
+        end = (anchors[i + 1] - next_gap) if i + 1 < len(anchors) else len(rms) * dt
+        a, b = int(anchor / dt), min(len(rms), int(end / dt))
+        loud = np.where(rms[a:b] >= level)[0]
+        sound_end = (a + loud[-1]) * dt if len(loud) else anchor
+        mins.append(max(anchor, sound_end - held))
+    return mins
 
-    flat = []
-    for i, onsets in enumerate(per_line):
-        limit = anchors[i + 1] - 0.1 if i + 1 < len(anchors) else onsets[-1] + 1.0
-        flat.extend(spread_shared(onsets, limit))
-    ends = token_ends(flat, rms, dt)
 
-    strength_at = {round(float(t), 6): float(s) for t, s in zip(cand_times, cand_strengths)}
+def merge_candidates(primary_times, primary_strengths, extra_times, extra_strengths, tol=0.08):
+    """Union of two candidate lists; an extra candidate close to a primary one is dropped."""
+    primary_times = np.asarray(primary_times, dtype=float)
+    times, strengths = list(primary_times), list(primary_strengths)
+    for t, s in zip(extra_times, extra_strengths):
+        if len(primary_times) and np.min(np.abs(primary_times - t)) < tol:
+            continue
+        times.append(float(t))
+        strengths.append(float(s))
+    order = np.argsort(times)
+    return np.array(times)[order], np.array(strengths)[order]
+
+
+def analyze_envelope(lines, rms, dt, beats, extra=None):
+    """Timing and delivery of every lyric token. `extra` may hold hi-band attacks and vowel bumps:
+    {'hi': (times, strengths), 'bumps': (times, strengths)}."""
+    rms = np.asarray(rms, dtype=float)
+    extra = extra or {}
+    rms_times, rms_strengths = attack_candidates(rms, dt)
+    hi_times, hi_strengths = extra.get('hi', ([], []))
+    attack_times, attack_strengths = merge_candidates(rms_times, rms_strengths, hi_times, hi_strengths)
+    anchors = find_anchors([line['time'] for line in lines], attack_times)
+    bump_times, bump_strengths = drop_redundant_bumps(*extra.get('bumps', ([], [])), attack_times)
+
+    offset = estimate_grid_offset(rms_times[rms_strengths > 1.2], beats)
+    slot_times, slot_prior = beat_grid(np.asarray(beats, dtype=float) + offset)
+
+    parsed = [parse_tokens(line['text']) for line in lines]
+    counts = [sum(1 for _, parallel in tokens if not parallel) for tokens in parsed]
+    per_line = align_tokens_grid(
+        counts, anchors, attack_times, attack_strengths, slot_times, slot_prior, bump_times, bump_strengths,
+        final_mins=line_final_mins(anchors, rms, dt),
+    )
+    flat = [onset for onsets in per_line for onset in onsets]
+    flat_ends = token_ends(flat, rms, dt)
+
+    placed_lines, k = [], 0
+    for tokens, count in zip(parsed, counts):
+        placed_lines.append(place_parallel(tokens, flat[k : k + count], flat_ends[k : k + count]))
+        k += count
+
+    all_tokens = [t for placed in placed_lines for t in placed]
     peaks = []
-    for onset, end in zip(flat, ends):
-        i0, i1 = int(round(onset / dt)), int(round(end / dt)) - ATTACK_FRAMES
+    for token in all_tokens:
+        i0, i1 = int(round(token['onset'] / dt)), int(round(token['end'] / dt)) - ATTACK_FRAMES
         peaks.append(float(rms[i0 : max(i0 + 2, i1) + 1].max()))
     reference = float(np.percentile(peaks, 95))
 
     result, k = [], 0
-    for i, n in enumerate(counts):
+    for index, placed in enumerate(placed_lines):
         tokens = []
-        for _ in range(n):
-            onset, end, peak = flat[k], ends[k], peaks[k]
-            attack = strength_at.get(round(onset, 6), 0.0)
+        for token in placed:
+            onset, end, peak = token['onset'], token['end'], peaks[k]
+            nearest = int(np.argmin(np.abs(attack_times - onset))) if len(attack_times) else -1
+            attack = float(attack_strengths[nearest]) if nearest >= 0 and abs(attack_times[nearest] - onset) < 0.03 else 0.0
             a, b = int(round((onset + 0.1) / dt)), int(round(end / dt))
             depth, hz = measure_wobble(rms[a:b], dt)
             delivery = classify_token(end - onset, peak / reference, attack, depth, hz)
@@ -222,5 +356,60 @@ def analyze_envelope(lines, rms, dt):
                 }
             )
             k += 1
-        result.append({'index': i, 'tokens': tokens})
+        result.append({'index': index, 'tokens': tokens})
     return {'version': 1, 'lines': result}
+
+
+def hiband_attacks(y, sr, dt, rms=None, lag=3, height=0.5, distance=0.09, floor=0.05, min_level=0.08, min_rise=0.08):
+    """Consonant bursts (2-6 kHz): the hard start of 'G' or 't' even while a vowel keeps the loudness flat."""
+    import librosa
+
+    hop = int(round(dt * sr))
+    spectrum = np.abs(librosa.stft(y, n_fft=1024, hop_length=hop))
+    freqs = librosa.fft_frequencies(sr=sr, n_fft=1024)
+    energy = uniform_filter1d(spectrum[(freqs >= 2000) & (freqs <= 6000)].sum(axis=0), 3)
+    energy = energy / max(np.percentile(energy, 95), 0.25 * energy.max())
+    log_e = np.log(energy + 0.03)
+    rise = np.zeros_like(log_e)
+    rise[lag:] = log_e[lag:] - log_e[:-lag]
+    peaks, _ = find_peaks(rise, height=height, distance=max(1, int(distance / dt)))
+    keep = [p for p in peaks if energy[p : p + 10].max() >= floor]
+    if rms is not None:
+        # a syllable start is followed by a vowel: loudness rises after the burst; a release (the final 'd') is not
+        keep = [
+            p for p in keep
+            if rms[p : p + 12].max() >= min_level
+            and rms[p + 8 : p + 24].max() - rms[max(0, p - 8) : p + 3].min() >= min_rise
+        ]
+    peaks = np.array(keep, dtype=int)
+    return peaks * dt, rise[peaks]
+
+
+def bump_candidates(y, sr, dt, prominence=0.10, distance=0.11):
+    """Soft syllable nuclei: bumps of vowel energy (150-900 Hz). Weak evidence (strength <= 0.9)."""
+    import librosa
+
+    hop = int(round(dt * sr))
+    spectrum = np.abs(librosa.stft(y, n_fft=1024, hop_length=hop))
+    freqs = librosa.fft_frequencies(sr=sr, n_fft=1024)
+    energy = uniform_filter1d(spectrum[(freqs >= 150) & (freqs <= 900)].sum(axis=0), 3)
+    energy = energy / np.percentile(energy, 95)
+    peaks, props = find_peaks(energy, prominence=prominence, distance=max(1, int(distance / dt)))
+    return peaks * dt, np.minimum(props['prominences'] / 0.5, 1.0) * 0.9
+
+
+def analyze_vocals(lines, y, sr, beats):
+    """Full analysis of an isolated vocal track."""
+    rms, dt = rms_envelope(y, sr)
+    extra = {'hi': hiband_attacks(y, sr, dt, rms=rms), 'bumps': bump_candidates(y, sr, dt)}
+    return analyze_envelope(lines, rms, dt, beats, extra)
+
+
+def track_beats(y, sr, hop=HOP):
+    """Beat times of the instrumental (percussive part of the mix)."""
+    import librosa
+
+    _, percussive = librosa.effects.hpss(y)
+    onset = librosa.onset.onset_strength(y=percussive, sr=sr, hop_length=hop)
+    _, beats = librosa.beat.beat_track(onset_envelope=onset, sr=sr, hop_length=hop, units='time', tightness=400)
+    return beats

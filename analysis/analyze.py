@@ -7,16 +7,18 @@ import sys
 from pathlib import Path
 
 import librosa
+import numpy as np
 import matplotlib
 
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).parent))
-from vocal_analysis import analyze_envelope, rms_envelope  # noqa: E402
+from vocal_analysis import analyze_vocals, rms_envelope, track_beats  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 VOCALS = ROOT / 'assets' / 'gitgud_voices.flac'
+MIX = ROOT / 'assets' / 'gitgud.mp3'
 LYRICS = ROOT / 'data' / 'lyrics.json'
 TIMING = ROOT / 'data' / 'timing.json'
 OUT = ROOT / 'out' / 'analysis'
@@ -60,8 +62,11 @@ def diagnostics(lines, timing, rms, dt):
 def main():
     lines = json.loads(LYRICS.read_text())
     y, sr = librosa.load(VOCALS, sr=22050, mono=True)
+    mix, _ = librosa.load(MIX, sr=22050, mono=True)
+    beats = track_beats(mix, sr)
+    print(f'Beats: {len(beats)} (tempo about {60 / float(np.median(np.diff(beats))):.1f} BPM)')
     rms, dt = rms_envelope(y, sr)
-    timing = analyze_envelope(lines, rms, dt)
+    timing = analyze_vocals(lines, y, sr, beats)
     timing['source'] = VOCALS.name
     TIMING.write_text(json.dumps(timing, indent=1) + '\n')
     counts = {}
