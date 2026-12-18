@@ -14,7 +14,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).parent))
-from vocal_analysis import analyze_vocals, rms_envelope, track_beats  # noqa: E402
+from taps import read_taps, tap_targets  # noqa: E402
+from vocal_analysis import analyze_vocals, parse_tokens, rms_envelope, track_beats  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 VOCALS = ROOT / 'assets' / 'gitgud_voices.flac'
@@ -22,6 +23,8 @@ MIX = ROOT / 'assets' / 'gitgud.mp3'
 LYRICS = ROOT / 'data' / 'lyrics.json'
 TIMING = ROOT / 'data' / 'timing.json'
 PINS = ROOT / 'data' / 'timing-pins.json'
+TAPS = ROOT / 'data' / 'taps.json'
+TAPS_IGNORE = ROOT / 'data' / 'taps-ignore.json'
 OUT = ROOT / 'out' / 'analysis'
 
 COLORS = {'normal': '#555555', 'snappy': '#e08000', 'vibrato': '#1a8f1a', 'whisper': '#2a6fdb', 'yell': '#d01010'}
@@ -60,6 +63,20 @@ def diagnostics(lines, timing, rms, dt):
         plt.close(fig)
 
 
+def load_targets(lines):
+    """Tap targets of the main-voice words of every line (the layered voice has no usable taps)."""
+    if not TAPS.exists():
+        return {}
+    ignore = json.loads(TAPS_IGNORE.read_text()) if TAPS_IGNORE.exists() else {}
+    parsed = [parse_tokens(line['text']) for line in lines]
+    taps = read_taps(json.loads(TAPS.read_text())['lines'], [len(p) for p in parsed], ignore)
+    targets = {}
+    for index, (tokens, line_taps) in enumerate(zip(parsed, taps)):
+        main_taps = [t for (_, parallel), t in zip(tokens, line_taps) if not parallel]
+        targets[index] = tap_targets(main_taps)
+    return targets
+
+
 def main():
     lines = json.loads(LYRICS.read_text())
     y, sr = librosa.load(VOCALS, sr=22050, mono=True)
@@ -69,7 +86,9 @@ def main():
     rms, dt = rms_envelope(y, sr)
     pins = json.loads(PINS.read_text())['pins'] if PINS.exists() else []
     print(f'Pins: {len(pins)}')
-    timing = analyze_vocals(lines, y, sr, beats, pins)
+    targets = load_targets(lines)
+    print(f'Lines with taps: {sum(1 for t in targets.values() if any(x is not None for x in t))}')
+    timing = analyze_vocals(lines, y, sr, beats, pins, targets)
     timing['source'] = VOCALS.name
     TIMING.write_text(json.dumps(timing, indent=1) + '\n')
     counts = {}

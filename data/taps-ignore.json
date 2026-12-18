@@ -1,0 +1,5 @@
+{
+  "_comment": "Recorded taps (data/taps.json) that must not be used. Confirmed by the user: the tapping tool cannot record lyrics sung at the same time, and the 'Tu pues ...' lines were tapped badly. lines: whole lines. tokens: line -> 0-based syllables.",
+  "lines": [22, 24, 34],
+  "tokens": { "21": [0, 1, 2, 3] }
+}

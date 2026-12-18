@@ -15,6 +15,8 @@ from vocal_analysis import (
     token_kind,
     slot_loudness_rise,
     merge_consonant_vowel,
+    tap_anchors,
+    regularize_bunches,
     token_ends,
     measure_wobble,
     classify_token,
@@ -456,3 +458,74 @@ def test_merge_consonant_vowel_keeps_attacks_that_are_far_apart():
     env = silence(4)
     times, _ = merge_consonant_vowel([1.0, 1.6], [2.0, 1.4], env, DT)
     assert list(times) == [1.0, 1.6]
+
+
+# ---------- taps (timings recorded by ear) as targets ----------
+
+def test_align_grid_targets_pull_a_word_to_the_event_nearest_to_its_tap():
+    times = np.array([0.5, 0.75, 1.0, 1.25])
+    strengths = np.array([2.0, 0.7, 2.0, 0.7])
+    free = align_tokens_grid([3], [0.5], times, strengths, *GRID)
+    tapped = align_tokens_grid(
+        [3], [0.5], times, strengths, *GRID, targets={0: [(0.5, 0.12), (1.0, 0.12), (1.25, 0.12)]}
+    )
+    assert free[0][1] != pytest.approx(1.0)
+    assert tapped[0] == pytest.approx([0.5, 1.0, 1.25])
+
+
+def test_align_grid_a_word_without_a_tap_is_placed_by_the_audio_between_its_neighbours():
+    times = np.array([0.5, 0.75, 1.0, 1.25])
+    strengths = np.array([2.0] * 4)
+    onsets = align_tokens_grid(
+        [4], [0.5], times, strengths, *GRID,
+        targets={0: [None, (0.75, 0.12), (1.0, 0.12), (1.25, 0.12)]},
+    )
+    assert onsets[0] == pytest.approx([0.5, 0.75, 1.0, 1.25])
+
+
+def test_align_grid_loose_targets_let_the_audio_decide_inside_a_fast_bunch():
+    # taps bunched at 0.5 0.55 0.6 0.65 (impossible), real syllables on the eighth grid
+    times = np.array([0.5, 0.75, 1.0, 1.25])
+    onsets = align_tokens_grid(
+        [4], [0.5], times, np.array([2.0] * 4), *GRID,
+        targets={0: [(0.5, 0.15), (0.55, 0.35), (0.6, 0.35), (0.65, 0.35)]},
+    )
+    assert onsets[0] == pytest.approx([0.5, 0.75, 1.0, 1.25])
+
+
+def test_tap_anchors_move_a_line_start_to_the_attack_nearest_to_its_first_tap():
+    anchors = tap_anchors([61.86, 5.0, 9.0], [[(60.91, 0.12)], [None], None], np.array([60.86, 61.88, 5.1, 9.2]))
+    assert anchors == [60.86, 5.0, 9.0]  # line 0 follows its tap; no tap on the first word / no taps: unchanged
+
+
+def test_tap_anchors_ignore_a_tap_with_no_attack_nearby():
+    anchors = tap_anchors([10.0], [[(12.0, 0.12)]], np.array([10.1, 20.0]))
+    assert anchors == [10.0]
+
+
+# ---------- fast runs: evenly spaced between a reliable start and the next reliable word ----------
+
+FIRST, FAST, OK = 0.15, 0.35, 0.12
+
+
+def test_regularize_bunches_spaces_a_fast_run_evenly():
+    targets = [(1.0, OK), (2.0, FIRST), (2.05, FAST), (2.1, FAST), (2.15, FAST), (3.0, OK)]
+    onsets = [1.0, 2.0, 2.1, 2.12, 2.5, 3.0]  # unevenly placed by the audio alignment
+    assert regularize_bunches(onsets, targets) == pytest.approx([1.0, 2.0, 2.25, 2.5, 2.75, 3.0])
+
+
+def test_regularize_bunches_makes_an_untapped_word_before_the_run_part_of_it():
+    targets = [None, (2.0, FIRST), (2.05, FAST), (3.0, OK)]
+    onsets = [1.8, 2.0, 2.3, 3.0]
+    assert regularize_bunches(onsets, targets) == pytest.approx([1.8, 2.2, 2.6, 3.0])
+
+
+def test_regularize_bunches_leaves_a_run_at_the_end_of_a_line_alone():
+    targets = [(1.0, OK), (2.0, FIRST), (2.05, FAST)]
+    assert regularize_bunches([1.0, 2.0, 2.3], targets) == [1.0, 2.0, 2.3]
+
+
+def test_regularize_bunches_leaves_isolated_words_alone():
+    targets = [(1.0, OK), (2.0, OK), (3.0, OK)]
+    assert regularize_bunches([1.1, 2.1, 3.1], targets) == [1.1, 2.1, 3.1]
+    assert regularize_bunches([1.1, 2.1, 3.1], None) == [1.1, 2.1, 3.1]

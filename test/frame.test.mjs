@@ -18,7 +18,7 @@ test('active line follows the audio timing', () => {
   assert.equal(computeFrame(song, 0).lineIndex, 0)
   const frame = computeFrame(song, mid(22, 1))
   assert.equal(frame.lineIndex, 22)
-  assert.equal(frame.line.text, 'Tu pues le caca')
+  assert.equal(frame.line.text, 'Tu pues le ca-ca')
 })
 
 test('words are outlines (ghost) until sung, fill while being sung, then stay filled', () => {
@@ -76,8 +76,9 @@ test('background comes from the website color cycle', () => {
 })
 
 test('vibrato tokens carry their measured wobble into the animation', () => {
-  const line = song.lines.find((l) => l.tokens.some((t) => t.delivery === 'vibrato' && t.wobble))
-  const token = line.tokens.find((t) => t.delivery === 'vibrato')
+  // a vibrato word whose line is still displayed 1.3 s after the word starts
+  const line = song.lines.find((l) => l.tokens.some((t) => t.delivery === 'vibrato' && t.wobble && l.end - t.onset > 1.3))
+  const token = line.tokens.find((t) => t.delivery === 'vibrato' && t.wobble && line.end - t.onset > 1.3)
   const at = (age) => computeFrame(song, token.onset + age).line.tokens[line.tokens.indexOf(token)].style
   const period = 1 / token.wobble.hz
   assert.ok(Math.abs(at(0.8).ty - at(0.8 + period).ty) < 1e-6)

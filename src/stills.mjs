@@ -23,8 +23,8 @@ const STILLS = [
   { name: '04-chorus-yell', delivery: 'yell', from: 9, to: 10, offset: 0.15 },
   { name: '05-verse2-oops', line: 13, token: 'Oops', offset: 0.1 },
   { name: '06-bridge-pue-la-merde-poops', line: 21, token: '(pue', offset: 1.3 },
-  { name: '07-bridge-tu-pues-le-caca', line: 22, token: 'caca', offset: 0.1 },
-  { name: '08-bridge-tu-pues-le-caca-again', line: 24, token: 'caca', offset: 0.1 },
+  { name: '07-bridge-tu-pues-le-caca', line: 22, token: 'ca', offset: 0.1 },
+  { name: '08-bridge-tu-pues-le-caca-again', line: 24, token: 'ca', offset: 0.1 },
   { name: '09-outro-tu-pues-la-merde', line: 34, token: 'merde', offset: 0.1 },
   // fill: fraction of the word already sung (here: the word is half filled)
   { name: '10-karaoke-fill-outline-half-filled', line: 7, token: 2, fill: 0.5 },

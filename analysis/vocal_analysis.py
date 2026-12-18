@@ -128,7 +128,8 @@ def estimate_grid_offset(attack_times, beats):
 
 def align_tokens_grid(
     token_counts, anchors, attack_times, attack_strengths, slot_times, slot_prior,
-    bump_times=None, bump_strengths=None, final_mins=None, token_kinds=None, slot_loud=None, pins=None,
+    bump_times=None, bump_strengths=None, final_mins=None, token_kinds=None, slot_loud=None, pins=None, targets=None,
+    target_weight=0.8, target_cap=6.0,
     good_weight=3.0, good_floor=0.7, evidence_scale=1.0, unclaimed_floor=0.0, lam=0.5, ka=8.0, eps=0.15, empty=0.8, tail=0.1, radius=0.08,
 ):
     """Put every lyric token on a beat-grid slot (dynamic programming, line by line).
@@ -189,6 +190,9 @@ def align_tokens_grid(
             base_local + (good_weight * np.maximum(0.0, good_floor - loud) if kinds[k] == 'good' and loud is not None else 0.0)
             for k in range(n)
         ])
+        for k, target in enumerate((targets or {}).get(line, [])):
+            if target is not None:  # a word heard by ear: stay near its tap, as far as its tap can be trusted
+                local[k] = local[k] + target_weight * np.minimum(((times - target[0]) / target[1]) ** 2, target_cap)
         pinned = {}
         for k, t in sorted((pins or {}).get(line, {}).items()):
             j = int(np.argmin(np.abs(times - t)))
@@ -380,7 +384,52 @@ def merge_consonant_vowel(times, strengths, rms, dt, window=0.25, quiet=0.2):
     return np.array(out_t), np.array(out_s)
 
 
-def analyze_envelope(lines, rms, dt, beats, extra=None, pins=None):
+def tap_anchors(anchors, targets, attack_times, tol=0.3):
+    """A line starts at the attack nearest to the tap of its first word (the authored line time is approximate)."""
+    attack_times = np.asarray(attack_times, dtype=float)
+    out = []
+    for i, anchor in enumerate(anchors):
+        first = targets[i][0] if targets and i < len(targets) and targets[i] else None
+        if first is not None and len(attack_times):
+            nearest = float(attack_times[int(np.argmin(np.abs(attack_times - first[0])))])
+            if abs(nearest - first[0]) <= tol:
+                out.append(nearest)
+                continue
+        out.append(anchor)
+    return out
+
+
+def regularize_bunches(onsets, targets):
+    """Taps bunched together (impossible syllable times) mark a fast run of syllables. Such a run is sung
+    evenly: space its words evenly between its start and the next reliable word. An untapped word right
+    before the run (a missed tap) belongs to the run."""
+    from taps import SIGMA_FAST, SIGMA_FIRST
+
+    out = list(onsets)
+    if not targets:
+        return out
+    n = len(onsets)
+    i = 0
+    while i < n:
+        if targets[i] is None or targets[i][1] != SIGMA_FIRST:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and targets[j + 1] is not None and targets[j + 1][1] == SIGMA_FAST:
+            j += 1
+        start = i
+        while start > 0 and targets[start - 1] is None:
+            start -= 1
+        if j + 1 < n and j > i - 1:
+            gaps = j + 1 - start
+            step = (out[j + 1] - out[start]) / gaps
+            for k in range(start + 1, j + 1):
+                out[k] = out[start] + (k - start) * step
+        i = j + 1
+    return out
+
+
+def analyze_envelope(lines, rms, dt, beats, extra=None, pins=None, targets=None):
     """Timing and delivery of every lyric token. `extra` may hold hi-band attacks and vowel bumps:
     {'hi': (times, strengths), 'bumps': (times, strengths)}."""
     rms = np.asarray(rms, dtype=float)
@@ -390,6 +439,7 @@ def analyze_envelope(lines, rms, dt, beats, extra=None, pins=None):
     attack_times, attack_strengths = merge_candidates(rms_times, rms_strengths, hi_times, hi_strengths)
     attack_times, attack_strengths = merge_consonant_vowel(attack_times, attack_strengths, rms, dt)
     anchors = find_anchors([line['time'] for line in lines], attack_times)
+    anchors = tap_anchors(anchors, [(targets or {}).get(i) for i in range(len(lines))], attack_times)
     bump_times, bump_strengths = drop_redundant_bumps(*extra.get('bumps', ([], [])), attack_times)
 
     offset = estimate_grid_offset(rms_times[rms_strengths > 1.2], beats)
@@ -403,7 +453,9 @@ def analyze_envelope(lines, rms, dt, beats, extra=None, pins=None):
         token_kinds=[[token_kind(text) for text, parallel in tokens if not parallel] for tokens in parsed],
         slot_loud=slot_loudness_rise(slot_times, rms, dt),
         pins=_pins_by_line(pins),
+        targets=targets,
     )
+    per_line = [regularize_bunches(onsets, (targets or {}).get(i)) for i, onsets in enumerate(per_line)]
     flat = [onset for onsets in per_line for onset in onsets]
     flat_ends = token_ends(flat, rms, dt)
 
@@ -482,11 +534,11 @@ def bump_candidates(y, sr, dt, prominence=0.10, distance=0.11):
     return peaks * dt, np.minimum(props['prominences'] / 0.5, 1.0) * 0.9
 
 
-def analyze_vocals(lines, y, sr, beats, pins=None):
+def analyze_vocals(lines, y, sr, beats, pins=None, targets=None):
     """Full analysis of an isolated vocal track."""
     rms, dt = rms_envelope(y, sr)
     extra = {'hi': hiband_attacks(y, sr, dt, rms=rms), 'bumps': bump_candidates(y, sr, dt)}
-    return analyze_envelope(lines, rms, dt, beats, extra, pins)
+    return analyze_envelope(lines, rms, dt, beats, extra, pins, targets)
 
 
 def track_beats(y, sr, hop=HOP):

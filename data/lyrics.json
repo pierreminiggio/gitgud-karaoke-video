@@ -1,44 +1,150 @@
 [
-  { "section": "Intro", "time": 0.0, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-Good, Git-Goo-ood" },
-  { "time": 10.0, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-Good, Git-Good" },
-
-  { "section": "Verse 1", "time": 18.5, "text": "Git-Git-Git-Git-Git-Git, Git-Git-Good" },
-  { "time": 22.5, "text": "Git-Git-a-Git-Git-a, Git, Git-Git-Good" },
-  { "time": 27.0, "text": "Git-Git-Git-Git-Git-Git, Git-Git-Git-Good" },
-  { "time": 31.0, "text": "Git-Git-Git-Git, Good-Good" },
-  { "time": 33.2, "text": "Gotta get-a Good, Good, Good" },
-  { "time": 36.5, "text": "Gotta get-a Git-Good" },
-  { "time": 39.6, "text": "Gotta Gotta Get, Get It Good" },
-
-  { "section": "Chorus", "time": 43.9, "text": "Git-Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git, Good-Good" },
-  { "time": 52.3, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-
-  { "section": "Verse 2", "time": 61.6, "text": "Git, Good, Git, Good, Git, Good, Git-Git-Git-Git-Good" },
-  { "time": 69.2, "text": "Git, Good, Git, Good, Git, Good, Git, Good" },
-  { "time": 77.6, "text": "Git-Git-Git-Git-Good, Git, Good, Oops, Git, Good, Git-Git-Git-Git-Good" },
-
-  { "section": "Chorus", "time": 86.1, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-  { "time": 94.5, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-  { "time": 103.0, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-  { "time": 111.3, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-
-  { "section": "Bridge", "time": 119.8, "text": "Git-Git-Good, Git-Git-Git-Git-Good" },
-  { "time": 124.2, "text": "Git-Git-Good, Git-Git-Git-Git-Good" },
-  { "time": 128.3, "text": "Git-Good, Git-Git-Git-Git-Good" },
-  { "time": 132.2, "text": "Git (pue la merde), Good, Git-Git-Git-Git-Good" },
-  { "time": 136.7, "text": "Tu pues le caca" },
-  { "time": 141.0, "text": "Git-Good, Git-Git-Git-Git-Good" },
-  { "time": 145.0, "text": "Tu pues le caca" },
-  { "time": 149.2, "text": "Git-Good, Git-Git-Good" },
-  { "time": 153.8, "text": "Good, Git, Git, Good" },
-  { "time": 157.9, "text": "Good, Good, Good" },
-
-  { "section": "Chorus", "time": 161.0, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-  { "time": 169.5, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good-Good" },
-  { "time": 178.0, "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good" },
-  { "time": 186.0, "text": "Git-a-Git-a-Git-a-Git, Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good-Good" },
-
-  { "section": "Outro", "time": 194.8, "text": "Git, Good, Git, Good, Git, Good, Git, Good-Good" },
-  { "time": 203.4, "text": "Git, Good, Git, Good" },
-  { "time": 207.6, "text": "Tu pues la merde" }
+  {
+    "section": "Intro",
+    "time": 0.0,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-Good, Git-Goo-ood"
+  },
+  {
+    "time": 10.0,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-Good, Git-Good"
+  },
+  {
+    "section": "Verse 1",
+    "time": 18.5,
+    "text": "Git-Git-Git-Git-Git-Git, Git-Git-Good"
+  },
+  {
+    "time": 22.5,
+    "text": "Git-Git-a-Git-Git-a, Git, Git-Git-Good"
+  },
+  {
+    "time": 27.0,
+    "text": "Git-Git-Git-Git-Git-Git, Git-Git-Git-Good"
+  },
+  {
+    "time": 31.0,
+    "text": "Git-Git-Git-Git, Good-Good"
+  },
+  {
+    "time": 33.2,
+    "text": "Got-ta get-a Good, Good, Good"
+  },
+  {
+    "time": 36.5,
+    "text": "Got-ta get-a Git-Good"
+  },
+  {
+    "time": 39.6,
+    "text": "Got-ta Got-ta Get, Get It Good"
+  },
+  {
+    "section": "Chorus",
+    "time": 43.9,
+    "text": "Git-Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git, Good-Good"
+  },
+  {
+    "time": 52.3,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "section": "Verse 2",
+    "time": 61.6,
+    "text": "Git, Good, Git, Good, Git, Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "time": 69.2,
+    "text": "Git, Good, Git, Good, Git, Good, Git, Good"
+  },
+  {
+    "time": 77.6,
+    "text": "Git-Git-Git-Git-Good, Git, Good, Oops, Git, Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "section": "Chorus",
+    "time": 86.1,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "time": 94.5,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "time": 103.0,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "time": 111.3,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "section": "Bridge",
+    "time": 119.8,
+    "text": "Git-Git-Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "time": 124.2,
+    "text": "Git-Git-Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "time": 128.3,
+    "text": "Git-Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "time": 132.2,
+    "text": "Git (pue la merde), Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "time": 136.7,
+    "text": "Tu pues le ca-ca"
+  },
+  {
+    "time": 141.0,
+    "text": "Git-Good, Git-Git-Git-Git-Good"
+  },
+  {
+    "time": 145.0,
+    "text": "Tu pues le ca-ca"
+  },
+  {
+    "time": 149.2,
+    "text": "Git-Good, Git-Git-Good"
+  },
+  {
+    "time": 153.8,
+    "text": "Good, Git, Git, Good"
+  },
+  {
+    "time": 157.9,
+    "text": "Good, Good, Good"
+  },
+  {
+    "section": "Chorus",
+    "time": 161.0,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "time": 169.5,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good-Good"
+  },
+  {
+    "time": 178.0,
+    "text": "Git-Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good"
+  },
+  {
+    "time": 186.0,
+    "text": "Git-a-Git-a-Git-a-Git, Good, Git-Good, Git-a-Git-a-Git-a-Git, Good, Git-Good-Good"
+  },
+  {
+    "section": "Outro",
+    "time": 194.8,
+    "text": "Git, Good, Git, Good, Git, Good, Git, Good-Good"
+  },
+  {
+    "time": 203.4,
+    "text": "Git, Good, Git, Good"
+  },
+  {
+    "time": 207.6,
+    "text": "Tu pues la merde"
+  }
 ]
